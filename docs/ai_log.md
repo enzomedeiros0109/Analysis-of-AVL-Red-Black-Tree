@@ -245,3 +245,39 @@ repetition and passes the same arrays to each tree's function.
 
 **Files changed:** `src/main.c`, `src/benchmark/benchmark.c|h` (new), `src/avl/benchmark/avl-benchmark.c|h` (new),
 `src/avl/tree/avl-tree.c|h` (moved from `src/avl/`), `Makefile`, `.gitignore`, `CLAUDE.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — README update
+
+**Prompt:**
+
+> Atualize o README.md
+
+**Response summary:**
+
+- Rewrote `README.md` (in English, per CLAUDE.md) for the AVL vs Red-Black project: purpose, status (AVL done;
+  Red-Black and Python scripts in progress), experiment design (input sizes, three scenarios, 50 repetitions, same
+  inputs for both trees, measurements, validation outside timing), how to build/run with the Makefile (quick run by
+  changing `REPETITIONS`), compiler flags, Python setup, CSV output format, new project structure, and the benchmark
+  environment (CPU, OS, RAM and GCC version checked on the machine).
+
+**Files changed:** `README.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — Run order: all repetitions of one scenario before the next
+
+**Prompt:**
+
+> At the moment, the algorithm runs the same input for inverted, random and sorted. So it outputs like this:
+> 200000 - AVL TREE: repetition 37 done - SORTED
+> 200000 - AVL TREE: repetition 37 done - INVERTED
+> 200000 - AVL TREE: repetition 37 done - RANDOM
+>
+> I want to make first sorted, benchmark the input 50 times, then go to inverted, repeat and finally run the random benchmark with the same input 50 times again.
+
+**Response summary:**
+
+- In `main.c`, for each n there are now three repetition loops in sequence: 50 × sorted, then 50 × inverted, then
+  50 × random (same order as the previous study). Each repetition fills its keys, a new search array and a new removal
+  order. The random scenario still gets a new permutation in every repetition, as the spec requires.
+- Tested with 3 repetitions: output order and CSVs as expected, all validations passed.
+
+**Files changed:** `src/main.c`, `docs/ai_log.md`.

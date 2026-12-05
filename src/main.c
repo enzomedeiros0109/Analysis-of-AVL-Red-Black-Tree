@@ -33,17 +33,28 @@ int main(void) {
 
         for (int repetition = 1; repetition <= REPETITIONS; repetition++) {
             input.repetition = repetition;
-
+            fillArraySorted(input.keys, n);
             fillArraySearches(input.searches, n);
             fillArrayRandom(input.removal_order, n);
 
-            fillArraySorted(input.keys, n);
             AVL_Sorted_Benchmark(avlSorted, &input);
+        }
 
+        for (int repetition = 1; repetition <= REPETITIONS; repetition++) {
+            input.repetition = repetition;
             fillArrayInverted(input.keys, n);
-            AVL_Inverted_Benchmark(avlInverted, &input);
+            fillArraySearches(input.searches, n);
+            fillArrayRandom(input.removal_order, n);
 
+            AVL_Inverted_Benchmark(avlInverted, &input);
+        }
+
+        for (int repetition = 1; repetition <= REPETITIONS; repetition++) {
+            input.repetition = repetition;
             fillArrayRandom(input.keys, n);
+            fillArraySearches(input.searches, n);
+            fillArrayRandom(input.removal_order, n);
+
             AVL_Random_Benchmark(avlRandom, &input);
         }
 
