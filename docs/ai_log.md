@@ -281,3 +281,48 @@ repetition and passes the same arrays to each tree's function.
 - Tested with 3 repetitions: output order and CSVs as expected, all validations passed.
 
 **Files changed:** `src/main.c`, `docs/ai_log.md`.
+
+## 2026-12-05 — Is the AVL part complete?
+
+**Prompt:**
+
+> So, the AVL Tree functions and benchmark is completely implemented?
+
+**Response summary:** The code requirements for the AVL tree are met (insert, search, height, rotation counter
+with double = 2, validation, remove bonus) and the benchmark covers every required measurement, scenario, size and
+repetition count with validation outside timing and CSV output. Pending: a complete 50-repetition run (current CSVs
+have 350–395 lines instead of 501, i.e. an interrupted run); the validation is silent unless it fails, so the
+presentation demo of validation would show nothing; the Python analysis is not adapted; the remove bonus only counts
+once the Red-Black tree also has removal.
+
+**Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — Print validation message
+
+**Prompt:**
+
+> Ok, let's print the "Tree validated for scenario X, input Y"
+> We will not look into the py files right now.
+> We will implement the Red-Black tree later.
+
+**Response summary:**
+
+- `main.c` prints `AVL Tree validated for scenario <SORTED|INVERTED|RANDOM>, input <n>` after each scenario's
+  repetition loop (30 lines in a full run). It is only reached if every repetition passed all validations, because a
+  failed validation exits the program inside `avl_measure`.
+- Tested with 2 repetitions: messages appear after each scenario block.
+
+**Files changed:** `src/main.c`, `docs/ai_log.md`.
+
+## 2026-12-05 — Validation message names the operations
+
+**Prompt:**
+
+> Sorry, let's add the method used too
+
+**Clarifying question:** which "method"? User chose: the operations after which the tree was validated.
+
+**Response summary:** The message is now `AVL Tree validated for scenario <X>, input <n> (methods: insert, remove)`
+(validation runs after all inserts, after half of the removals, and after all removals).
+
+**Files changed:** `src/main.c`, `docs/ai_log.md`.

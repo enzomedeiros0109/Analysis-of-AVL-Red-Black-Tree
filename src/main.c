@@ -39,6 +39,7 @@ int main(void) {
 
             AVL_Sorted_Benchmark(avlSorted, &input);
         }
+        printf("AVL Tree validated for scenario SORTED, input %d (methods: insert, remove)\n", n);
 
         for (int repetition = 1; repetition <= REPETITIONS; repetition++) {
             input.repetition = repetition;
@@ -48,6 +49,7 @@ int main(void) {
 
             AVL_Inverted_Benchmark(avlInverted, &input);
         }
+        printf("AVL Tree validated for scenario INVERTED, input %d (methods: insert, remove)\n", n);
 
         for (int repetition = 1; repetition <= REPETITIONS; repetition++) {
             input.repetition = repetition;
@@ -57,6 +59,7 @@ int main(void) {
 
             AVL_Random_Benchmark(avlRandom, &input);
         }
+        printf("AVL Tree validated for scenario RANDOM, input %d (methods: insert, remove)\n", n);
 
         free(input.keys);
         free(input.searches);
