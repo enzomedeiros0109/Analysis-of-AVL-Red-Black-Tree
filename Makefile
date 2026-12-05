@@ -1,45 +1,35 @@
-# Compilador e flags
 CC = gcc
-CFLAGS = -Wall -Wextra -I$(SRC_DIR)
+CFLAGS = -Wall -Wextra -std=c11 -O2 -D_POSIX_C_SOURCE=200809L -I$(SRC_DIR) -MMD -MP
 
-# Diretórios
 SRC_DIR = src
 BIN_DIR = bin
+OBJ_DIR = $(BIN_DIR)/obj
+TARGET = $(BIN_DIR)/benchmark
 
-# Nome do executável final
-TARGET = $(BIN_DIR)/bst
+SRC = $(wildcard $(SRC_DIR)/*.c) $(wildcard $(SRC_DIR)/benchmark/*.c) $(wildcard $(SRC_DIR)/avl/*/*.c)
+OBJ = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
+DEP = $(OBJ:.o=.d)
 
-# Lista de arquivos fonte e objetos
-SRC = $(wildcard $(SRC_DIR)/*.c)
-OBJ = $(patsubst $(SRC_DIR)/%.c, $(BIN_DIR)/%.o, $(SRC))
-
-# Regra padrão
 all: $(TARGET)
 
-# Regra para gerar o executável
 $(TARGET): $(OBJ)
-	@echo "Ligando objetos..."
 	$(CC) $(CFLAGS) -o $@ $^
 
-# Regra para compilar arquivos .c em .o
-$(BIN_DIR)/%.o: $(SRC_DIR)/%.c | $(BIN_DIR)
-	@echo "🧱 Compilando $<..."
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Cria o diretório bin/ se não existir
-$(BIN_DIR):
-	mkdir -p $(BIN_DIR)
+run: $(TARGET)
+	./$(TARGET)
 
-# Limpeza dos binários
 clean:
-	@echo "Limpando arquivos compilados..."
-	rm -rf $(BIN_DIR)/*.o $(TARGET)
+	rm -f $(OBJ) $(DEP) $(TARGET)
 
-# Limpeza completa
 fclean: clean
 	rm -rf $(BIN_DIR)
 
-# Reconstrói tudo do zero
 re: fclean all
 
-.PHONY: all clean fclean re
+-include $(DEP)
+
+.PHONY: all run clean fclean re

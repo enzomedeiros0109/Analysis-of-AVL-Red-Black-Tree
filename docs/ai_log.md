@@ -111,3 +111,137 @@ offered to switch to option 3.
 - Updated CLAUDE.md: remove is now in scope for AVL; Red-Black remove later (bonus needs both trees).
 
 **Files changed:** `src/avl/avl-tree.h`, `src/avl/avl-tree.c`, `CLAUDE.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — AVL benchmark in `src/main.c`
+
+**Prompt:**
+
+> Now that AVL Tree is ready, implement the benchmark methods in @src/main.c .
+> They already exist in the file, but need adaptations because the previous benchmark was with Merge and insertion sort.
+> Before was: insertionSortBenchmarkBestCase, insertionSortBenchmarkMediumCase or insertionSortBenchmarkWorstCase. As a AVL tree always is log(N), we will call the methods the following names:
+>
+> AVL_Sorted_Benchmark, AVL_Inverted_Benchmark and AVL_Random_Benchmark.
+>
+> Remember to include the following restrictions:
+> A medição de tempo deve ser feita com a função clock_gettime()
+> A função de validação não deve ser chamada durante a medição de tempo, mas deve ser
+> utilizada para garantir que a implementação está correta e deverá ser demonstrada na
+> apresentação
+> Todas as chaves de um vetor de entrada devem ser distintas
+> As duas árvores devem receber o mesmo vetor de chaves, na mesma ordem, e as mesmas
+> buscas em cada repetição
+> Os dados coletados devem ser gravados em arquivos CSV
+>
+> The inputs still the same.
+>
+> The benchmark now must include:
+> Tempo de construção: Tempo total para inserir as n chaves do vetor em uma árvore inicialmente vazia.
+> Tempo de busca: Tempo total para realizar n buscas de chaves existentes na árvore, sorteadas
+> aleatoriamente.
+> Altura: Altura da árvore após a construção.
+> Rotações: Número total de rotações realizadas durante a construção
+>
+> As medições são feitas em lote (tempo total das n operações), pois o tempo de uma única operação é
+> pequeno demais para ser medido com precisão
+> Cada combinação (árvore × cenário × valor de n) deve ser executada 50 vezes
+>
+> Attention for the remove method:
+>
+> Quem implementar a remoção nas duas árvores deve medir também o tempo total e o número de
+> rotações para remover todas as n chaves, em ordem aleatória, até que a árvore fique vazia. Esses
+> dados devem ser apresentados e analisados no relatório, e a função de validação deve comprovar que
+> as propriedades das árvores são mantidas após as remoções.
+
+**Clarifying question:** how should both trees get identical arrays? User chose: `main` generates the arrays once per
+repetition and passes the same arrays to each tree's function.
+
+**Response summary:**
+
+- Rewrote `src/main.c`: `main` loops n → repetition; per repetition fills `searches` (n random existing keys, with
+  replacement) and `removal_order` (random permutation), then for each scenario fills `keys` (sorted 1..n, inverted
+  n..1, random permutation via Fisher-Yates — all keys distinct) and calls `AVL_Sorted_Benchmark`,
+  `AVL_Inverted_Benchmark`, `AVL_Random_Benchmark` with a `BenchmarkInput` holding those arrays.
+- `avl_measure` times (CLOCK_MONOTONIC, batch) the n inserts, the n searches and the n removals; records height and
+  rotations after the build and removal rotations (counter difference). Validation runs only outside timed regions:
+  after the build, after removing half the keys (removal is timed in two halves and summed), and at the end (tree empty).
+  The found/removed counts are checked to equal n, which also stops `-O2` from discarding the loops. Any failure aborts.
+- One CSV per scenario in `data/avl/` (`avl_crescente.csv`, `avl_decrescente.csv`, `avl_aleatorio.csv`), header
+  `n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rotacoes_remocao`.
+- Optional argument `bin/benchmark [repetitions]` (default 50) for quick runs.
+- Rewrote the Makefile (`-Wall -Wextra -std=c11 -O2`, header dependency tracking, targets all/run/clean/fclean/re,
+  `make run REPETITIONS=k`); `src/red-black` excluded until the RB tree exists (placeholder includes the deleted `bst.h`).
+  Added `bin/` to `.gitignore`.
+- Tested: `make run REPETITIONS=2` (~13 s, all validations pass) and one repetition under AddressSanitizer/UBSan (clean).
+
+**Files changed:** `src/main.c`, `Makefile`, `.gitignore`, `CLAUDE.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — Questions about `main.c` helpers, struct, decimals and removal loops
+
+**Prompt:**
+
+> I also don't understand the need of int argc and char *argv[], I would make main with no arguments.
+>
+> Also, create_directory is really creating a directory? mkdir is on the if.
+>
+> Why create a struct for Benchmark Input if you can directly make:
+>
+> keys = allocate_array(n);
+> searches = allocate_array(n);
+> removal_order = allocate_array(n);
+>
+> I removed the ifs from open_csv and allocate_array. I understand the need for it but rarely would be the case and there`s no need for such verification in this project.
+>
+> In write_row, what should be the number of decimal places? I understand that 9 would give a extreme precision but visually is not great. Also, if I limit to 3, I`m afraid that many rows would have 0 on it. What value should it be?
+>
+> Why did you make 2 for loops for remove benchmark?
+
+(Earlier, interrupted prompt: "Explain the need for the following methods: allocate_array, open_csv and create_directory. Because in the last benchmark (with others sorting algorithms) I didn't this kind of complexity, it was all on main.")
+
+**Response summary:**
+
+- `argc/argv`: only used for the optional repetitions argument (quick runs for the presentation); `main(void)` with a
+  `REPETITIONS` constant works too.
+- `create_directory`: `mkdir` inside the `if` is executed; its return value (0 = created, -1 = failed) is what gets
+  tested, and `errno != EEXIST` ignores the "already exists" case. With the checks removed, calling `mkdir` directly in
+  `main` (as in the previous study) is equivalent; `allocate_array` became a plain `malloc` wrapper.
+- `BenchmarkInput`: only bundles the five values passed through several functions (and later to the Red-Black
+  functions); passing them as separate parameters is equally valid.
+- Decimals: the CSV is raw data for Python, not for reading. Smallest values are ~1e-5 s (n = 1000 searches), so
+  `%.3f` gives 0 and `%.6f` keeps only 1–2 significant digits, destroying the standard deviation. Recommended keeping
+  `%.9f` (nanoseconds = clock resolution) and formatting for display in the Python tables; alternative: milliseconds with `%.6f`.
+- Two removal loops: the timer is stopped halfway to validate the tree (validation can't be inside the timed region);
+  validating only at the end would check an empty tree, which proves nothing. The two halves are summed.
+
+**Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — Remove `argc/argv`, split benchmark into its own files
+
+**Prompt:**
+
+> So no need for int argc and argv. Remove it.
+>
+> Let's keep the missing folder verification.
+>
+> Let's keep BenchmarkInput struct
+>
+> Let's keep %.9f
+>
+> I`m seeing that the whole benchmark logic is quite complex to keep only on @src/main.c . Make a new file to contain only what`s needed for the benchmark, let`s keep things sepparated.
+> in avl, make avl/benchmark and avl/tree
+
+**Response summary:**
+
+- `main(void)`; repetitions now the constant `REPETITIONS 50` in `main.c`; Makefile `run` has no argument.
+- New layout: `src/avl/tree/avl-tree.c|h` (moved, unchanged), `src/avl/benchmark/avl-benchmark.c|h`
+  (`avl_measure`, `AVL_Benchmark`, `AVL_Sorted/Inverted/Random_Benchmark`, with the user's comments kept),
+  `src/benchmark/benchmark.c|h` (shared with the future Red-Black benchmark: `BenchmarkInput`, `BenchmarkResult`,
+  `elapsed_seconds`, `write_row`, `create_directory`, `open_csv`, `allocate_array`, fill functions). `main.c` only
+  generates inputs per repetition and calls the AVL functions.
+- Makefile: `-Isrc` (includes relative to `src/`), `-D_POSIX_C_SOURCE=200809L` moved from `main.c` to the flags,
+  compiles the new folders, objects in `bin/obj/` (the folder `bin/benchmark/` clashed with the program `bin/benchmark`).
+- Fixed `.gitignore`: an earlier append had merged `main` and `bin/` into `mainbin/`.
+- Tested: clean build, header change triggers rebuild of dependent files, quick 2-repetition run (scratch copy of
+  `main.c`) produced the three CSVs with validations passing.
+
+**Files changed:** `src/main.c`, `src/benchmark/benchmark.c|h` (new), `src/avl/benchmark/avl-benchmark.c|h` (new),
+`src/avl/tree/avl-tree.c|h` (moved from `src/avl/`), `Makefile`, `.gitignore`, `CLAUDE.md`, `docs/ai_log.md`.

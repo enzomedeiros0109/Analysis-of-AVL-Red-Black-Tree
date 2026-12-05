@@ -31,9 +31,11 @@ and `src/theoretical_graphics.py` are **references**: keep the same overall stru
 ## Layout
 
 ```
-src/main.c              benchmark driver (both trees, same inputs)
-src/avl/                AVL tree .c + .h
-src/red-black/          Red-Black tree .c + .h
+src/main.c                         benchmark driver: generates inputs, calls each tree's benchmark (main(void))
+src/benchmark/benchmark.c|h        shared: BenchmarkInput/BenchmarkResult, timer, CSV, directory, array fill helpers
+src/avl/tree/avl-tree.c|h          AVL tree
+src/avl/benchmark/avl-benchmark.c|h  AVL_Sorted/Inverted/Random_Benchmark (measurement of one repetition)
+src/red-black/                     Red-Black tree (to be split into tree/ and benchmark/ like avl/)
 src/table.py            statistics + tables (adapted from previous study)
 src/graphics.py         comparison charts AVL vs RB
 src/theoretical_graphics.py  regressions vs theory
@@ -41,7 +43,7 @@ data/                   generated CSVs, tables, charts
 docs/                   spec PDF, ai_log.md
 ```
 
-Tree files: `src/avl/avl-tree.c|h` and `src/red-black/red-black-tree.c|h` (both started from a plain BST). Both trees are linked into one
+Tree files: `src/avl/tree/avl-tree.c|h` and `src/red-black/red-black-tree.c|h` (still the old BST placeholder). Both trees are linked into one
 executable, so public symbols must be prefixed (`avl_*`, `rb_*`) and types distinct (`AVLNode`/`AVLTree`, `RBNode`/`RBTree`).
 
 ## Tree requirements (each tree)
@@ -68,19 +70,30 @@ executable, so public symbols must be prefixed (`avl_*`, `rb_*`) and types disti
   **a new permutation every repetition, different every run** → seed from time, not fixed).
 - Per repetition: generate the key array and the search array **once**, then give **both trees the same keys in the same
   order and the same searches**. Searches: n keys drawn **with replacement** from 1..n (all exist in the tree).
+- Structure: `main` loops n → repetition, fills the arrays (`BenchmarkInput`: keys, searches, removal_order) and passes the
+  **same arrays** to each tree's per-repetition function: `AVL_Sorted_Benchmark`, `AVL_Inverted_Benchmark`,
+  `AVL_Random_Benchmark` (Red-Black equivalents later, called right after the AVL ones with the same input).
+- Removal (bonus): remove all n keys in a random order (`removal_order`, same for both trees), timed in two halves with
+  validation between them (outside timing); rotations = counter after removals − counter after build.
 - Measurements per repetition per tree: build time (n inserts into an empty tree), search time (n searches),
   height after build, rotations during build.
 - Make sure `-O2` can't optimize away the search loop (accumulate/check the found count).
 - Allocate/fill arrays and free trees outside the timed region.
 - Output: one CSV per tree × scenario, e.g. `data/avl/avl_crescente.csv`, `data/red-black/rb_aleatorio.csv`,
-  one row per repetition, Portuguese headers (e.g. `n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes`),
+  one row per repetition, Portuguese headers
+  (`n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rotacoes_remocao`),
   header written once (unlike the previous study, which repeated it).
 - Paths are relative to the project root (the binary is run from the root via `make run`).
 
 ## Build
 
-Makefile at the root. Flags: `-Wall -Wextra -std=c11 -O2` (report must state them). Targets: `all`/build, `run`, `clean`
-(plus `fclean`/`re`). Must compile `src/main.c`, `src/avl/*.c` and `src/red-black/*.c`. No demo target.
+Makefile at the root. Flags: `-Wall -Wextra -std=c11 -O2 -D_POSIX_C_SOURCE=200809L -Isrc` (report must state them).
+Includes are relative to `src/` (e.g. `#include "avl/tree/avl-tree.h"`). Targets: `all`/build, `run`, `clean`
+(plus `fclean`/`re`). Binary `bin/benchmark` (no arguments; repetitions = `REPETITIONS` constant in `main.c`),
+objects in `bin/obj/`. Compiles `src/*.c`, `src/benchmark/*.c`, `src/avl/*/*.c`; add the Red-Black sources to `SRC`
+when that tree is implemented (the current red-black file is the old BST placeholder and does not compile). No demo target.
+- User decisions: keep `BenchmarkInput`, keep `%.9f` in CSV, keep the directory-creation check; no checks on
+  `fopen`/`malloc` (user removed them on purpose — don't re-add).
 
 ## Analysis (Python, run from the root with `.venv/bin/python src/<script>.py`)
 
