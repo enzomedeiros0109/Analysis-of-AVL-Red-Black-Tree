@@ -411,3 +411,40 @@ regenerated with `make run` (both trees in the same run, so each repetition uses
 Red-Black work is not committed yet; the Python analysis is still pending.
 
 **Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — Run order: whole AVL benchmark, then whole Red-Black benchmark
+
+**Prompt:**
+
+> Running the benchmarks, I noticed an error: the program is not following the correct order.
+> It must run AVL first, then RB-Tree if I run make run in the terminal.
+> Its showing me RB and AVL alternating.
+
+**Clarifying question:** explained that the alternation was what guaranteed identical arrays for both trees (spec
+requirement) and asked at which level AVL should come first. User chose: the whole AVL benchmark, then the whole RB one.
+
+**Response summary:**
+
+- `main.c` restructured: `run_tree(tree_name, benchmarks[3], csvs[3])` runs n → scenario → repetition for one tree,
+  calling that tree's benchmark functions through function pointers (`BenchmarkFunction`). `main` calls it for AVL,
+  then for Red-Black.
+- Identical inputs: `fill_repetition` reseeds with `srand(run_seed + ((input_index * 3 + scenario) * REPETITIONS +
+  repetition))` before filling keys, searches and removal order, so the RB tree regenerates exactly the arrays the AVL
+  tree got. `run_seed = time(NULL)`, so every run is still different.
+- Verified with an instrumented scratch copy (2 repetitions): hashes of the arrays were identical for AVL and RB in all
+  60 repetitions and all 60 differed from each other; output order is all AVL, then all RB.
+- Updated CLAUDE.md and README.md (final data must come from a single `make run`).
+
+**Files changed:** `src/main.c`, `CLAUDE.md`, `README.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — Undo the "whole AVL, then whole RB" run order
+
+**Prompt:**
+
+> Oh. To run all of AVL first, the Red-Black tree now has to regenerate the exact same arrays later. That changes pretty much everything. Undo the changes and keep it how it was before my prompt
+
+**Response summary:** Restored `src/main.c`, `CLAUDE.md` and `README.md` to the last commit (`4439af1`), which has
+the alternating order: in each repetition the arrays are generated once and the AVL benchmark and then the
+Red-Black benchmark receive the same arrays in memory. Data files and this log were left untouched. Rebuilt the program.
+
+**Files changed:** `src/main.c`, `CLAUDE.md`, `README.md` (restored), `docs/ai_log.md`.
