@@ -1,0 +1,328 @@
+# AI usage log (Claude Code)
+
+## 2026-11-23 — Project setup / CLAUDE.md
+
+**Prompt:**
+
+> Make me any questions to make a CLAUDE.md for you
+> I'm making a comparison between the AVL and Red-Black tree perfomances.
+> I must the document in docs, called reference_material.pdf. If there's any requests from the file to you to do or not do something, tell me.
+>
+> The program must be in C, the code to generate the tables and charts and in Python. We must use Makefile.
+>
+> in bst.c is a binary tree, bst.h it's declarations.
+> The time stamps must be used clock_gettime(), @src/main.c is the model from a previous study of mine, which is being used as base for this one.
+>
+> So, in src/avl must contain the .c and .h of the AVL Tree
+> src/red-black must contain the .c and .h of the Red-Black Tree.
+>
+> Each tree must contain insertion, search, getHeight, the total count of rotations made. A double rotation counts as 2 rotations, and validation for each tree.
+>
+> The validation function must not be called during the time measurement, but must be used to guarantee that the implementation is correct.
+>
+> For now, we will not implement the remove method
+> We will first implement the AVL Tree on it's apropriate branch and after we will add the Red-Black Tree
+
+**Response summary:**
+
+- Read `docs/reference_material.pdf`. It contains no direct instructions to the AI, but relevant rules: AI use must be
+  declared with all prompts and responses in the report appendix; the student must be able to explain every line
+  (eliminatory oral exam); no plagiarism from public repositories.
+- Asked clarifying questions. Answers: code in English with no comments; CSV headers, tables and charts in Portuguese;
+  README in English; user makes all commits; Claude writes code step by step and explains each part; Claude keeps
+  this log; `-O2`; reuse old `src/` files as reference; height counts nodes (empty = 0, leaf = 1); one CSV per
+  tree × scenario; branches `feature/avl` and `feature/red-black`; random permutation different every run; searches
+  drawn with replacement; validation after every build (outside timing), no demo mode; Makefile targets build/run/clean.
+- Deleted the untracked `binary-search-tree/` folder (user approved).
+
+**Files changed:** `CLAUDE.md` (new), `docs/ai_log.md` (new), `binary-search-tree/` (deleted).
+
+## 2026-11-23 — AVL tree implementation
+
+**Prompt:**
+
+> Context:
+> An AVL tree is a height-balanced binary search tree: for each node \(x\), the difference between the heights of the left and right subtrees of \(x\) is at most 1. To implement an AVL tree, we maintain an extra attribute \(h\) in each node such that \(x.h\) is the height of node \(x\). As with any other binary search tree \(T\), we assume that \(T.root\) points to the root node.
+> Following @CLAUDE.md , do:
+>
+> Change @src/avl/avl-tree.h and @src/avl/avl-tree.c  so it becomes an AVL Tree.
+
+**Response summary:**
+
+- Replaced the plain BST with an AVL tree. `AVLNode` stores `key`, `height` (x.h, counting nodes: leaf = 1) and
+  children; `AVLTree` stores `root` (T.root) and the `rotations` counter.
+- Public API: `avl_init`, `avl_insert`, `avl_search`, `avl_get_height`, `avl_get_rotations`, `avl_validate`, `avl_free`.
+  Removed delete and print functions (remove is out of scope).
+- Recursive insert that calls `rebalance` on every node on the way back up. `rebalance` handles the four cases
+  LL (right rotation), LR (left on child + right = 2 rotations), RR (left rotation), RL (right on child + left = 2 rotations).
+  Each single rotation increments `tree->rotations`. Duplicate keys are ignored.
+- Iterative search returning `bool`. Height read from `root->height` in O(1).
+- Validation recomputes heights bottom-up, checking BST property with (lower, upper) bounds first, then stored height,
+  then balance factor in [-1, 1]; prints the reason to stderr on failure.
+- Tested with a scratch program (not in the repo): ascending/descending/random up to n = 1,000,000 pass validation,
+  all searches correct, heights within AVL bounds, LL = 1 rotation, LR/RL = 2 rotations, corrupted trees rejected.
+- Updated CLAUDE.md with the new branch name (`feature/avl-tree`) and file names.
+
+**Files changed:** `src/avl/avl-tree.h`, `src/avl/avl-tree.c`, `CLAUDE.md`, `docs/ai_log.md`.
+
+## 2026-11-23 — Questions about `validate_node` bounds
+
+**Prompt 1:**
+
+> why use long long lower and long long upper in validate_node?
+
+**Response summary:** The bounds are exclusive (`lower < key < upper`) and the root needs bounds acting as −∞/+∞.
+With `int`, the best starting values would be `INT_MIN`/`INT_MAX`, which are themselves valid keys, so a tree
+containing them would be falsely rejected. `LLONG_MIN`/`LLONG_MAX` lie outside the `int` range, and the `int` key
+converts to `long long` without loss, so the strict comparisons are correct for any key. Each child inherits the bounds
+of all its ancestors. Also pointed out that the user's edit removed `#include <stdbool.h>` from `avl-tree.h` while the header
+still uses `bool`, which fails to compile with `-std=c11`.
+
+**Prompt 2:**
+
+> But couldn't lower and upper be int?
+
+**Response summary:** Yes, three ways: (1) `int` with sentinels 0 and `INT_MAX` — works for this benchmark (keys 1..n)
+but wrongly rejects trees with other keys; (2) inclusive bounds with `key - 1`/`key + 1` — signed overflow (undefined
+behavior) at `INT_MIN`/`INT_MAX` unless guarded; (3) `int` pointers (or flags) where `NULL` means "no bound" — correct
+in general at the cost of an extra condition. `long long` was chosen as the simplest version that is correct for every key;
+offered to switch to option 3.
+
+**Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — AVL remove
+
+**Prompt:**
+
+> Let's also include the remove method, that removes a node from the AVL Tree.
+
+**Response summary:**
+
+- Added `bool avl_remove(AVLTree *tree, int key)` (returns whether the key was found and removed).
+- Recursive `remove_node`: BST search for the key; node with 0 or 1 child is freed and replaced by its child; node with
+  2 children copies its in-order successor's key (`find_min` of the right subtree) and removes the successor from the
+  right subtree. Every node on the way back up calls the same `rebalance` used by insert, so the same four cases
+  (LL/LR/RR/RL) and the same rotation counter apply. In removal, the child of an unbalanced node can have balance 0,
+  which is why `rebalance` uses `>= 0` / `<= 0` for the single-rotation cases.
+- Tested with a scratch program (not in the repo), also with AddressSanitizer/UBSan: random insert + remove of all keys
+  for n up to 1,000,000 with validation after removals, removed keys not found, remaining keys still found, tree empty at
+  the end, remove of missing key / empty tree returns false, a hand-built case of RR with child balance 0, and
+  removal of a root with two children followed by an LR case.
+- Updated CLAUDE.md: remove is now in scope for AVL; Red-Black remove later (bonus needs both trees).
+
+**Files changed:** `src/avl/avl-tree.h`, `src/avl/avl-tree.c`, `CLAUDE.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — AVL benchmark in `src/main.c`
+
+**Prompt:**
+
+> Now that AVL Tree is ready, implement the benchmark methods in @src/main.c .
+> They already exist in the file, but need adaptations because the previous benchmark was with Merge and insertion sort.
+> Before was: insertionSortBenchmarkBestCase, insertionSortBenchmarkMediumCase or insertionSortBenchmarkWorstCase. As a AVL tree always is log(N), we will call the methods the following names:
+>
+> AVL_Sorted_Benchmark, AVL_Inverted_Benchmark and AVL_Random_Benchmark.
+>
+> Remember to include the following restrictions:
+> A medição de tempo deve ser feita com a função clock_gettime()
+> A função de validação não deve ser chamada durante a medição de tempo, mas deve ser
+> utilizada para garantir que a implementação está correta e deverá ser demonstrada na
+> apresentação
+> Todas as chaves de um vetor de entrada devem ser distintas
+> As duas árvores devem receber o mesmo vetor de chaves, na mesma ordem, e as mesmas
+> buscas em cada repetição
+> Os dados coletados devem ser gravados em arquivos CSV
+>
+> The inputs still the same.
+>
+> The benchmark now must include:
+> Tempo de construção: Tempo total para inserir as n chaves do vetor em uma árvore inicialmente vazia.
+> Tempo de busca: Tempo total para realizar n buscas de chaves existentes na árvore, sorteadas
+> aleatoriamente.
+> Altura: Altura da árvore após a construção.
+> Rotações: Número total de rotações realizadas durante a construção
+>
+> As medições são feitas em lote (tempo total das n operações), pois o tempo de uma única operação é
+> pequeno demais para ser medido com precisão
+> Cada combinação (árvore × cenário × valor de n) deve ser executada 50 vezes
+>
+> Attention for the remove method:
+>
+> Quem implementar a remoção nas duas árvores deve medir também o tempo total e o número de
+> rotações para remover todas as n chaves, em ordem aleatória, até que a árvore fique vazia. Esses
+> dados devem ser apresentados e analisados no relatório, e a função de validação deve comprovar que
+> as propriedades das árvores são mantidas após as remoções.
+
+**Clarifying question:** how should both trees get identical arrays? User chose: `main` generates the arrays once per
+repetition and passes the same arrays to each tree's function.
+
+**Response summary:**
+
+- Rewrote `src/main.c`: `main` loops n → repetition; per repetition fills `searches` (n random existing keys, with
+  replacement) and `removal_order` (random permutation), then for each scenario fills `keys` (sorted 1..n, inverted
+  n..1, random permutation via Fisher-Yates — all keys distinct) and calls `AVL_Sorted_Benchmark`,
+  `AVL_Inverted_Benchmark`, `AVL_Random_Benchmark` with a `BenchmarkInput` holding those arrays.
+- `avl_measure` times (CLOCK_MONOTONIC, batch) the n inserts, the n searches and the n removals; records height and
+  rotations after the build and removal rotations (counter difference). Validation runs only outside timed regions:
+  after the build, after removing half the keys (removal is timed in two halves and summed), and at the end (tree empty).
+  The found/removed counts are checked to equal n, which also stops `-O2` from discarding the loops. Any failure aborts.
+- One CSV per scenario in `data/avl/` (`avl_crescente.csv`, `avl_decrescente.csv`, `avl_aleatorio.csv`), header
+  `n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rotacoes_remocao`.
+- Optional argument `bin/benchmark [repetitions]` (default 50) for quick runs.
+- Rewrote the Makefile (`-Wall -Wextra -std=c11 -O2`, header dependency tracking, targets all/run/clean/fclean/re,
+  `make run REPETITIONS=k`); `src/red-black` excluded until the RB tree exists (placeholder includes the deleted `bst.h`).
+  Added `bin/` to `.gitignore`.
+- Tested: `make run REPETITIONS=2` (~13 s, all validations pass) and one repetition under AddressSanitizer/UBSan (clean).
+
+**Files changed:** `src/main.c`, `Makefile`, `.gitignore`, `CLAUDE.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — Questions about `main.c` helpers, struct, decimals and removal loops
+
+**Prompt:**
+
+> I also don't understand the need of int argc and char *argv[], I would make main with no arguments.
+>
+> Also, create_directory is really creating a directory? mkdir is on the if.
+>
+> Why create a struct for Benchmark Input if you can directly make:
+>
+> keys = allocate_array(n);
+> searches = allocate_array(n);
+> removal_order = allocate_array(n);
+>
+> I removed the ifs from open_csv and allocate_array. I understand the need for it but rarely would be the case and there`s no need for such verification in this project.
+>
+> In write_row, what should be the number of decimal places? I understand that 9 would give a extreme precision but visually is not great. Also, if I limit to 3, I`m afraid that many rows would have 0 on it. What value should it be?
+>
+> Why did you make 2 for loops for remove benchmark?
+
+(Earlier, interrupted prompt: "Explain the need for the following methods: allocate_array, open_csv and create_directory. Because in the last benchmark (with others sorting algorithms) I didn't this kind of complexity, it was all on main.")
+
+**Response summary:**
+
+- `argc/argv`: only used for the optional repetitions argument (quick runs for the presentation); `main(void)` with a
+  `REPETITIONS` constant works too.
+- `create_directory`: `mkdir` inside the `if` is executed; its return value (0 = created, -1 = failed) is what gets
+  tested, and `errno != EEXIST` ignores the "already exists" case. With the checks removed, calling `mkdir` directly in
+  `main` (as in the previous study) is equivalent; `allocate_array` became a plain `malloc` wrapper.
+- `BenchmarkInput`: only bundles the five values passed through several functions (and later to the Red-Black
+  functions); passing them as separate parameters is equally valid.
+- Decimals: the CSV is raw data for Python, not for reading. Smallest values are ~1e-5 s (n = 1000 searches), so
+  `%.3f` gives 0 and `%.6f` keeps only 1–2 significant digits, destroying the standard deviation. Recommended keeping
+  `%.9f` (nanoseconds = clock resolution) and formatting for display in the Python tables; alternative: milliseconds with `%.6f`.
+- Two removal loops: the timer is stopped halfway to validate the tree (validation can't be inside the timed region);
+  validating only at the end would check an empty tree, which proves nothing. The two halves are summed.
+
+**Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — Remove `argc/argv`, split benchmark into its own files
+
+**Prompt:**
+
+> So no need for int argc and argv. Remove it.
+>
+> Let's keep the missing folder verification.
+>
+> Let's keep BenchmarkInput struct
+>
+> Let's keep %.9f
+>
+> I`m seeing that the whole benchmark logic is quite complex to keep only on @src/main.c . Make a new file to contain only what`s needed for the benchmark, let`s keep things sepparated.
+> in avl, make avl/benchmark and avl/tree
+
+**Response summary:**
+
+- `main(void)`; repetitions now the constant `REPETITIONS 50` in `main.c`; Makefile `run` has no argument.
+- New layout: `src/avl/tree/avl-tree.c|h` (moved, unchanged), `src/avl/benchmark/avl-benchmark.c|h`
+  (`avl_measure`, `AVL_Benchmark`, `AVL_Sorted/Inverted/Random_Benchmark`, with the user's comments kept),
+  `src/benchmark/benchmark.c|h` (shared with the future Red-Black benchmark: `BenchmarkInput`, `BenchmarkResult`,
+  `elapsed_seconds`, `write_row`, `create_directory`, `open_csv`, `allocate_array`, fill functions). `main.c` only
+  generates inputs per repetition and calls the AVL functions.
+- Makefile: `-Isrc` (includes relative to `src/`), `-D_POSIX_C_SOURCE=200809L` moved from `main.c` to the flags,
+  compiles the new folders, objects in `bin/obj/` (the folder `bin/benchmark/` clashed with the program `bin/benchmark`).
+- Fixed `.gitignore`: an earlier append had merged `main` and `bin/` into `mainbin/`.
+- Tested: clean build, header change triggers rebuild of dependent files, quick 2-repetition run (scratch copy of
+  `main.c`) produced the three CSVs with validations passing.
+
+**Files changed:** `src/main.c`, `src/benchmark/benchmark.c|h` (new), `src/avl/benchmark/avl-benchmark.c|h` (new),
+`src/avl/tree/avl-tree.c|h` (moved from `src/avl/`), `Makefile`, `.gitignore`, `CLAUDE.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — README update
+
+**Prompt:**
+
+> Atualize o README.md
+
+**Response summary:**
+
+- Rewrote `README.md` (in English, per CLAUDE.md) for the AVL vs Red-Black project: purpose, status (AVL done;
+  Red-Black and Python scripts in progress), experiment design (input sizes, three scenarios, 50 repetitions, same
+  inputs for both trees, measurements, validation outside timing), how to build/run with the Makefile (quick run by
+  changing `REPETITIONS`), compiler flags, Python setup, CSV output format, new project structure, and the benchmark
+  environment (CPU, OS, RAM and GCC version checked on the machine).
+
+**Files changed:** `README.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — Run order: all repetitions of one scenario before the next
+
+**Prompt:**
+
+> At the moment, the algorithm runs the same input for inverted, random and sorted. So it outputs like this:
+> 200000 - AVL TREE: repetition 37 done - SORTED
+> 200000 - AVL TREE: repetition 37 done - INVERTED
+> 200000 - AVL TREE: repetition 37 done - RANDOM
+>
+> I want to make first sorted, benchmark the input 50 times, then go to inverted, repeat and finally run the random benchmark with the same input 50 times again.
+
+**Response summary:**
+
+- In `main.c`, for each n there are now three repetition loops in sequence: 50 × sorted, then 50 × inverted, then
+  50 × random (same order as the previous study). Each repetition fills its keys, a new search array and a new removal
+  order. The random scenario still gets a new permutation in every repetition, as the spec requires.
+- Tested with 3 repetitions: output order and CSVs as expected, all validations passed.
+
+**Files changed:** `src/main.c`, `docs/ai_log.md`.
+
+## 2026-12-05 — Is the AVL part complete?
+
+**Prompt:**
+
+> So, the AVL Tree functions and benchmark is completely implemented?
+
+**Response summary:** The code requirements for the AVL tree are met (insert, search, height, rotation counter
+with double = 2, validation, remove bonus) and the benchmark covers every required measurement, scenario, size and
+repetition count with validation outside timing and CSV output. Pending: a complete 50-repetition run (current CSVs
+have 350–395 lines instead of 501, i.e. an interrupted run); the validation is silent unless it fails, so the
+presentation demo of validation would show nothing; the Python analysis is not adapted; the remove bonus only counts
+once the Red-Black tree also has removal.
+
+**Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — Print validation message
+
+**Prompt:**
+
+> Ok, let's print the "Tree validated for scenario X, input Y"
+> We will not look into the py files right now.
+> We will implement the Red-Black tree later.
+
+**Response summary:**
+
+- `main.c` prints `AVL Tree validated for scenario <SORTED|INVERTED|RANDOM>, input <n>` after each scenario's
+  repetition loop (30 lines in a full run). It is only reached if every repetition passed all validations, because a
+  failed validation exits the program inside `avl_measure`.
+- Tested with 2 repetitions: messages appear after each scenario block.
+
+**Files changed:** `src/main.c`, `docs/ai_log.md`.
+
+## 2026-12-05 — Validation message names the operations
+
+**Prompt:**
+
+> Sorry, let's add the method used too
+
+**Clarifying question:** which "method"? User chose: the operations after which the tree was validated.
+
+**Response summary:** The message is now `AVL Tree validated for scenario <X>, input <n> (methods: insert, remove)`
+(validation runs after all inserts, after half of the removals, and after all removals).
+
+**Files changed:** `src/main.c`, `docs/ai_log.md`.

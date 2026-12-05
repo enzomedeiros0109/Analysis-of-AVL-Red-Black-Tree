@@ -1,20 +1,54 @@
-# Insertion Sort and Merge Sort Analysis
+# AVL Tree and Red-Black Tree Analysis
 
-This project compares the execution times of Insertion Sort and Merge Sort in three scenarios: best case, average case, and worst case. The C program measures each combination of algorithm and input size 50 times. The Python scripts calculate the mean, standard deviation, 95% confidence interval, minimum, and maximum, then generate tables, comparison charts, and per-algorithm theoretical-model charts.
+This project compares AVL and Red-Black trees experimentally. Both guarantee O(log n) height, but the AVL tree keeps a stricter balance (lower trees) while the Red-Black tree accepts a looser balance in exchange for fewer restructurings. The C program builds each tree from the same keys, measures build, search, and removal times, and records the tree height and the number of rotations. Python scripts compute the statistics and generate tables and charts.
+
+> **Status:** the AVL tree and its benchmark are implemented. The Red-Black tree and the Python analysis scripts (adapted from a previous Insertion Sort / Merge Sort study) are in progress.
+
+## Experiment
+
+- **Input sizes:** n ∈ {1,000, 2,000, 5,000, 10,000, 20,000, 50,000, 100,000, 200,000, 500,000, 1,000,000}.
+- **Scenarios:**
+  - ascending insertion: keys 1 to n in increasing order;
+  - descending insertion: keys n to 1 in decreasing order;
+  - random insertion: a random permutation of 1 to n (Fisher-Yates), different in every repetition and every run.
+- **Repetitions:** 50 per combination of tree × scenario × n.
+- **Same inputs for both trees:** in each repetition the key array, the search array, and the removal order are generated once and the same arrays are given to every tree.
+- **Measurements per repetition** (timed in batch with `clock_gettime(CLOCK_MONOTONIC)`):
+
+  | Measurement | Description |
+  |---|---|
+  | Build time | Total time to insert the n keys into an empty tree |
+  | Search time | Total time for n searches of existing keys, drawn at random (with replacement) |
+  | Height | Height of the tree after the build (counted in nodes: a single node has height 1) |
+  | Rotations | Rotations during the build (a double rotation counts as 2) |
+  | Removal time | Total time to remove all n keys in random order until the tree is empty |
+  | Removal rotations | Rotations during the removals |
+
+- **Correctness:** each tree has a validation function (AVL: BST property, stored heights, and balance factor in [-1, 1] on every node). It runs after the build, halfway through the removals, and at the end, always outside the timed regions. The program also checks that every search finds its key and every removal succeeds, and stops with an error if any check fails.
+
+## Requirements
+
+- GCC and GNU Make
+- Python 3 (for the analysis)
 
 ## How to run
 
-Start from the project root. You need GCC and Python 3. To generate new measurements, go to src, compile and run the C program:
+From the project root, compile and run the benchmark:
 
 ```bash
-cd src
-gcc -o main main.c
-./main
+make        # compiles bin/benchmark
+make run    # runs the full benchmark and writes the CSV files to data/
 ```
 
-This step is optional if you already have raw CSV files in `data/insertion` and `data/merge`. It can take several hours and overwrites those files.
+The full run overwrites the existing CSV files. For a quick check, set `REPETITIONS` in `src/main.c` to a small value (for example 2) before running `make run`.
 
-Prepare the Python environment once, still from the project root:
+Other targets: `make clean` (removes compiled files), `make fclean` (removes `bin/`), `make re` (rebuilds from scratch).
+
+Compiler flags: `-Wall -Wextra -std=c11 -O2 -D_POSIX_C_SOURCE=200809L`.
+
+### Analysis (Python)
+
+Prepare the Python environment once, from the project root:
 
 ```bash
 python3 -m venv .venv
@@ -24,13 +58,22 @@ python -m pip install -r requirements.txt
 
 On Ubuntu/Debian, if creating the environment fails because `ensurepip` is missing, install `python3-venv` with `sudo apt install python3-venv`.
 
-Enter `src` and run the table script before the two chart scripts:
+The scripts in `src/` (`table.py`, `graphics.py`, `theoretical_graphics.py`) are being adapted to the tree data. They will compute the mean, standard deviation, 95% confidence interval, minimum, and maximum of the times, the mean height and rotations, comparison charts with 95% confidence interval error bars, and the regressions (build time against n·log n, height against a·log₂(n) + b).
 
-```bash
-cd src
-python table.py
-python graphics.py
-python theoretical_graphics.py
+## Output
+
+One CSV file per tree and scenario, with one row per repetition:
+
+```text
+data/avl/avl_crescente.csv
+data/avl/avl_decrescente.csv
+data/avl/avl_aleatorio.csv
+```
+
+Columns (Portuguese headers, times in seconds):
+
+```text
+n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rotacoes_remocao
 ```
 
 ## Project structure
@@ -38,30 +81,24 @@ python theoretical_graphics.py
 ```text
 .
 ├── src/
-│   ├── main.c                  # Benchmarks and raw CSV generation
-│   ├── table.py                # Statistics, CSV tables, and table images
-│   ├── graphics.py             # Comparative charts
-│   └── theoretical_graphics.py # Measured times and theoretical models
-├── data/                       # Benchmark data, tables, and charts
-│   ├── insertion/              # Raw Insertion Sort measurements
-│   ├── merge/                  # Raw Merge Sort measurements
-│   ├── tables/
-│   │   └── {algorithm}/{case}/
-│   │       ├── tabela.csv
-│   │       └── table_{algorithm}_{case}.png
-│   └── graphics/
-│       ├── {case}/
-│       │   └── graph_insertion_merge_{case}.png
-│       ├── insertion_theoretical/
-│       │   └── graph_insertion_theoretical_{case}.png
-│       └── merge_theoretical/
-│           └── graph_merge_theoretical_{case}.png
+│   ├── main.c                        # Generates the inputs and runs the benchmarks
+│   ├── benchmark/
+│   │   └── benchmark.c / .h          # Shared code: input/result structs, timer, CSV, array generation
+│   ├── avl/
+│   │   ├── tree/avl-tree.c / .h      # AVL tree: insert, remove, search, height, rotations, validation
+│   │   └── benchmark/avl-benchmark.c / .h  # AVL measurements for each scenario
+│   ├── red-black/                    # Red-Black tree (in progress)
+│   ├── table.py                      # Statistics and tables (being adapted)
+│   ├── graphics.py                   # Comparison charts (being adapted)
+│   └── theoretical_graphics.py       # Regressions and theoretical models (being adapted)
+├── data/                             # Generated CSV files, tables, and charts
 ├── docs/
-│   └── Atividade_Prática_de_implementação_Insertion_Sort_e_Merge_Sort.pdf
-├── requirements.txt            # Python dependencies
+│   └── reference_material.pdf        # Assignment specification
+├── Makefile
+├── requirements.txt                  # Python dependencies
 └── README.md
 ```
 
 ## Benchmark environment
 
-> **Note:** The machine used for this project reports a 13th Gen Intel Core i5-13420H (6 cores, 12 threads), Ubuntu 26.04.1 LTS running in WSL2, and about 11 GiB of RAM available to Linux. GCC 15.2.0 installed. CPU performance, available memory, the operating environment, compiler settings, and background activity directly affect the execution times in the benchmark data included in this repository. Running the benchmarks on another computer may produce different results.
+> **Note:** The machine used for this project reports a 13th Gen Intel Core i5-13420H (6 cores, 12 threads), Ubuntu 26.04.1 LTS running in WSL2, and about 11 GiB of RAM available to Linux, with GCC 15.2.0. CPU performance, available memory, the operating environment, compiler settings, and background activity directly affect the execution times in the benchmark data included in this repository. Running the benchmarks on another computer may produce different results.
