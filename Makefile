@@ -6,7 +6,9 @@ BIN_DIR = bin
 OBJ_DIR = $(BIN_DIR)/obj
 TARGET = $(BIN_DIR)/benchmark
 
-SRC = $(wildcard $(SRC_DIR)/*.c) $(wildcard $(SRC_DIR)/benchmark/*.c) $(wildcard $(SRC_DIR)/avl/*/*.c)
+TREE = $(firstword $(filter avl rbt,$(MAKECMDGOALS)))
+
+SRC = $(wildcard $(SRC_DIR)/*.c) $(wildcard $(SRC_DIR)/benchmark/*.c) $(wildcard $(SRC_DIR)/avl/*/*.c) $(wildcard $(SRC_DIR)/red-black/*/*.c)
 OBJ = $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(SRC))
 DEP = $(OBJ:.o=.d)
 
@@ -20,7 +22,10 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 run: $(TARGET)
-	./$(TARGET)
+	./$(TARGET) $(TREE)
+
+avl rbt:
+	@:
 
 clean:
 	rm -f $(OBJ) $(DEP) $(TARGET)
@@ -32,4 +37,4 @@ re: fclean all
 
 -include $(DEP)
 
-.PHONY: all run clean fclean re
+.PHONY: all run avl rbt clean fclean re

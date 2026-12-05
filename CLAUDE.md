@@ -9,7 +9,7 @@ and `src/theoretical_graphics.py` are **references**: keep the same overall stru
 ## Working rules
 
 - **Never commit, push, or merge.** The user makes all commits. Creating/switching branches is allowed.
-- Branches: `feature/avl-tree` first (AVL only), then a branch for the Red-Black tree. Do not start the Red-Black tree until asked.
+- Branches: `feature/avl-tree` (AVL, merged), `feature/red-black-tree` (Red-Black).
 - **No comments or docstrings in any code** (C, Python, Makefile). Explanations go in the chat, not in the code.
 - **Explain every step.** The oral exam is eliminatory: the user must be able to explain every line. After each
   implementation step, explain in the chat what was done and why (e.g. where each AVL case LL/RR/LR/RL is handled
@@ -18,9 +18,9 @@ and `src/theoretical_graphics.py` are **references**: keep the same overall stru
 - Do not copy implementations verbatim from public repositories or textbooks (plagiarism rule in the spec).
 - **AI log:** the spec requires every AI prompt and response in the report appendix. After each task, append an
   entry to `docs/ai_log.md`: date, the user's prompt verbatim, a summary of the response, and files changed.
-- Remove (bonus): implemented for AVL (`avl_remove`, returns whether the key was removed; rotations go to the same counter).
-  Red-Black remove comes later. The bonus counts only if both trees have it; the benchmark must then also measure total time
-  and rotations to remove all n keys in random order until empty, and validate after the removals.
+- Remove (bonus): implemented for both trees (`avl_remove`, `rb_remove`, return whether the key was removed; rotations
+  go to the same counter). The benchmark measures total time and rotations to remove all n keys in random order until
+  empty, validating halfway and at the end (outside timing).
 
 ## Language
 
@@ -31,11 +31,12 @@ and `src/theoretical_graphics.py` are **references**: keep the same overall stru
 ## Layout
 
 ```
-src/main.c                         benchmark driver: generates inputs, calls each tree's benchmark (main(void))
+src/main.c                         benchmark driver: generates inputs, calls each tree's benchmark; argv[1] = avl | rbt | none (both)
 src/benchmark/benchmark.c|h        shared: BenchmarkInput/BenchmarkResult, timer, CSV, directory, array fill helpers
 src/avl/tree/avl-tree.c|h          AVL tree
 src/avl/benchmark/avl-benchmark.c|h  AVL_Sorted/Inverted/Random_Benchmark (measurement of one repetition)
-src/red-black/                     Red-Black tree (to be split into tree/ and benchmark/ like avl/)
+src/red-black/tree/red-black-tree.c|h      Red-Black tree (sentinel NIL node, parent pointers)
+src/red-black/benchmark/rb-benchmark.c|h   RB_Sorted/Inverted/Random_Benchmark (mirror of the AVL benchmark)
 src/table.py            statistics + tables (adapted from previous study)
 src/graphics.py         comparison charts AVL vs RB
 src/theoretical_graphics.py  regressions vs theory
@@ -43,7 +44,7 @@ data/                   generated CSVs, tables, charts
 docs/                   spec PDF, ai_log.md
 ```
 
-Tree files: `src/avl/tree/avl-tree.c|h` and `src/red-black/red-black-tree.c|h` (still the old BST placeholder). Both trees are linked into one
+Tree files: `src/avl/tree/avl-tree.c|h` and `src/red-black/tree/red-black-tree.c|h`. Both trees are linked into one
 executable, so public symbols must be prefixed (`avl_*`, `rb_*`) and types distinct (`AVLNode`/`AVLTree`, `RBNode`/`RBTree`).
 
 ## Tree requirements (each tree)
@@ -72,7 +73,9 @@ executable, so public symbols must be prefixed (`avl_*`, `rb_*`) and types disti
   order and the same searches**. Searches: n keys drawn **with replacement** from 1..n (all exist in the tree).
 - Structure: `main` loops n → repetition, fills the arrays (`BenchmarkInput`: keys, searches, removal_order) and passes the
   **same arrays** to each tree's per-repetition function: `AVL_Sorted_Benchmark`, `AVL_Inverted_Benchmark`,
-  `AVL_Random_Benchmark` (Red-Black equivalents later, called right after the AVL ones with the same input).
+  `AVL_Random_Benchmark`, then `RB_*_Benchmark` right after, in the same repetition, with the same input.
+  Each scenario runs all its repetitions before the next scenario (sorted → inverted → random, per n).
+  Only the CSVs of the selected trees are opened (opening truncates them).
 - Removal (bonus): remove all n keys in a random order (`removal_order`, same for both trees), timed in two halves with
   validation between them (outside timing); rotations = counter after removals − counter after build.
 - Measurements per repetition per tree: build time (n inserts into an empty tree), search time (n searches),
@@ -88,10 +91,11 @@ executable, so public symbols must be prefixed (`avl_*`, `rb_*`) and types disti
 ## Build
 
 Makefile at the root. Flags: `-Wall -Wextra -std=c11 -O2 -D_POSIX_C_SOURCE=200809L -Isrc` (report must state them).
-Includes are relative to `src/` (e.g. `#include "avl/tree/avl-tree.h"`). Targets: `all`/build, `run`, `clean`
-(plus `fclean`/`re`). Binary `bin/benchmark` (no arguments; repetitions = `REPETITIONS` constant in `main.c`),
-objects in `bin/obj/`. Compiles `src/*.c`, `src/benchmark/*.c`, `src/avl/*/*.c`; add the Red-Black sources to `SRC`
-when that tree is implemented (the current red-black file is the old BST placeholder and does not compile). No demo target.
+Includes are relative to `src/` (e.g. `#include "avl/tree/avl-tree.h"`). Targets: `all`/build, `run` (both trees),
+`run avl` (AVL only), `run rbt` (Red-Black only), `clean` (plus `fclean`/`re`). `avl`/`rbt` are no-op goals; `TREE`
+takes the first of them from `MAKECMDGOALS` and passes it to `bin/benchmark`. Repetitions = `REPETITIONS` constant in
+`main.c`. Objects in `bin/obj/`. Compiles `src/*.c`, `src/benchmark/*.c`, `src/avl/*/*.c`, `src/red-black/*/*.c`.
+No demo target.
 - User decisions: keep `BenchmarkInput`, keep `%.9f` in CSV, keep the directory-creation check; no checks on
   `fopen`/`malloc` (user removed them on purpose — don't re-add).
 

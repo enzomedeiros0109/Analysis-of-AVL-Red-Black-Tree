@@ -326,3 +326,88 @@ once the Red-Black tree also has removal.
 (validation runs after all inserts, after half of the removals, and after all removals).
 
 **Files changed:** `src/main.c`, `docs/ai_log.md`.
+
+## 2026-12-05 — Red-Black tree, RB benchmark, Makefile tree selection
+
+**Prompt:**
+
+> We're now on branch feature/red-black-tree.
+>
+> The RB tree must be implemented in red-black/ directory. Also containing rb-benchmark.c and .h just like the AVL tree.
+>
+> The methods necessary still the same.
+> Inserção: Insere uma chave e restaura o balanceamento da árvore.
+> Busca: Indica se uma chave está presente na árvore.
+> Altura: Calcula a altura da árvore.
+> Contador de rotações: Incrementado a cada rotação simples realizada. Uma rotação dupla conta
+> como duas rotações.
+> Validação: Rubro-Negra: propriedade de árvore binária de busca e as cinco propriedades
+> da árvore Rubro-Negra.
+> Remoção (bônus): Opcional. Remove uma chave e restaura o balanceamento da árvore. Vale
+> pontuação extra.
+>
+> RB-Tree will use the same parameters for benchmark as AVL.
+>
+> As the benchmark methods are already written, I think you just need to implement the RB-Tree.
+> Also, add to @Makefile to choose if I want to run just the AVL benchmark, RB benchmark or both
+> Both would just be make run, make run avl would be only avl, make run rbt would be only rb-tree.
+
+**Response summary:**
+
+- `src/red-black/tree/red-black-tree.c|h` (replaces the old BST placeholder): `RBNode` (key, color, left, right,
+  parent), `RBTree` (root, `nil` sentinel shared by all leaves, rotations). `rb_init`, `rb_insert`, `rb_remove`,
+  `rb_search`, `rb_get_height` (recursive, counts nodes), `rb_get_rotations`, `rb_validate`, `rb_free`.
+  - Insert: BST insert of a red node, then `insert_fixup`: the **uncle's color** decides the case — red uncle:
+    recolor and move up; black uncle with "triangle" (node is an inner child): rotate at the parent (turns it into a
+    line), then "line": recolor and rotate at the grandparent. Triangle + line = 2 rotations.
+  - Remove: `replace_child` (transplant), successor when the node has two children; if a black node left the tree,
+    `remove_fixup`: the **sibling** decides the case (red sibling; black sibling with two black children; black
+    sibling with near child red; black sibling with far child red).
+  - Validation: root black and NIL black first, then per node: BST bounds, color is red or black, parent pointers,
+    red node has no red child, equal black height on both sides (returns the black height).
+- `src/red-black/benchmark/rb-benchmark.c|h`: same as the AVL benchmark with `rb_*` calls (`RB_Sorted/Inverted/
+  Random_Benchmark`), empty check `tree.root != tree.nil`.
+- `main.c`: `argc/argv` back to select trees (`avl`, `rbt`, or nothing = both); in each repetition the RB benchmark
+  runs right after the AVL one with the same `BenchmarkInput`; CSVs in `data/red-black/rb_*.csv`; only the selected
+  trees' CSVs are opened (so a single-tree run doesn't erase the other tree's data); validation messages for both.
+- Makefile: compiles `src/red-black/*/*.c`; `make run` / `make run avl` / `make run rbt` (no-op goals `avl`/`rbt`,
+  `TREE` taken from `MAKECMDGOALS`).
+- Tested: Red-Black unit tests in a scratch program (also with ASan/UBSan) — validation after every operation on
+  300 small random trees, up to n = 1,000,000 in the three scenarios, search/remove correctness, height ≤ 2·log₂(n+1),
+  rotation counts on hand-built cases, and every property violation detected. Quick 2-repetition runs (in a scratch
+  folder, real data untouched) of the three modes; an `rbt` run left the AVL CSVs unchanged.
+- Updated CLAUDE.md and README.md.
+
+**Files changed:** `src/red-black/tree/red-black-tree.c|h` (moved from `src/red-black/` and rewritten),
+`src/red-black/benchmark/rb-benchmark.c|h` (new), `src/main.c`, `Makefile`, `CLAUDE.md`, `README.md`, `docs/ai_log.md`.
+
+## 2026-12-05 — What are `insert_fixup` and `remove_fixup`?
+
+**Prompt:**
+
+> Ok, everything seems pretty good. I just have some questions:
+>
+> Whats the insert_fixup and remove_fixup method?
+
+**Response summary:** Both are the "repair" step after a plain BST operation. `insert_fixup`: a new red node may
+have a red parent (violates "red node has black children"); the uncle's color decides between recoloring (red uncle,
+problem moves up two levels) and rotating (black uncle: triangle → rotate at parent, then line → recolor and rotate
+at grandparent, done). `remove_fixup`: removing a black node leaves paths with one black node too few (an "extra
+black" on the replacement node); the sibling decides between four cases that either fix it locally with rotations
+or push the extra black up. Explained with diagrams and with which properties each step can break.
+
+**Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — Is the Red-Black tree and its benchmark complete?
+
+**Prompt:**
+
+> I Understood. Is RB-Tree completely implement? Also, is it`s benchmark as well?
+
+**Response summary:** Code is complete for both (all required functions plus removal; benchmark measures the same
+things as AVL, with validation outside timing and CSV output), tested. Pending: no Red-Black data yet (`data/red-black/`
+doesn't exist) and the existing AVL CSVs (501 lines each) came from an AVL-only run, so the final data must be
+regenerated with `make run` (both trees in the same run, so each repetition uses the same arrays for both); the
+Red-Black work is not committed yet; the Python analysis is still pending.
+
+**Files changed:** `docs/ai_log.md`.
