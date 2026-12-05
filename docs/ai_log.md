@@ -448,3 +448,86 @@ the alternating order: in each repetition the arrays are generated once and the 
 Red-Black benchmark receive the same arrays in memory. Data files and this log were left untouched. Rebuilt the program.
 
 **Files changed:** `src/main.c`, `CLAUDE.md`, `README.md` (restored), `docs/ai_log.md`.
+
+## 2026-12-05 — Python analysis: tables, comparison charts and regressions
+
+**Prompt 1:**
+
+> We're now on branch feature/py-files
+>
+> We will adjust the py files and generate the graphics needed.
+>
+> It must include Tabelas com as estatísticas de tempo, altura média e número médio de rotações.
+> Gráficos comparativos entre as duas árvores, um para cada cenário e métrica, com
+> barras de erro representando o intervalo de confiança de 95% nos gráficos de tempo.
+>
+> Each for each scenario (sorted, inverted and random)
+>
+> The first algorithm had this structure for data:
+> (pasted the previous study's `data/` tree: insertion/, merge/, tables/{algorithm}/{case}/tabela.csv +
+> table_{algorithm}_{case}.png, graphics/{case}/graph_insertion_merge_{case}.png,
+> graphics/{algorithm}_theoretical/graph_{algorithm}_theoretical_{case}.png)
+>
+> I'd like something similar. adapting for whats asked to show.
+
+**Prompt 2:**
+
+> Installed, go ahead
+>
+> There more thing in the document:
+>
+> Para os tempos de construção e de busca, devem ser calculados e apresentados a média, o desvio padrão, o intervalo de
+> confiança de 95%, o valor mínimo e o valor máximo. Para a altura e o número de rotações, deve ser apresentada a média.
+> Nos cenários crescente e decrescente, esses valores não variam entre as repetições, e o aluno deve explicar no
+> relatório por que isso acontece.
+> O aluno também deve realizar uma regressão sobre os dados coletados:
+> Tempo de construção em função de n: comparar o ajuste com a forma n·log(n).
+> Altura em função de n: ajustar a altura média ao modelo a·log₂(n) + b e comparar o coeficiente a obtido com os
+> limites teóricos de altura de cada árvore (aproximadamente 1,44·log₂(n) para a AVL e 2·log₂(n) para a Rubro-Negra).
+
+**Response summary:**
+
+- Creating `.venv` failed (missing `python3.14-venv`); the user installed it with sudo; venv created and requirements installed.
+- `src/table.py` rewritten: reads `data/{avl,red-black}/{avl,rb}_{crescente,decrescente,aleatorio}.csv`, checks columns,
+  values and 50 repetitions per n; per tree × scenario writes `tabela_{construcao,busca,remocao}.csv` (mean, sample std
+  dev, 95% CI with Student's t, min, max, in milliseconds) and `tabela_altura_rotacoes.csv` (mean height, mean build and
+  removal rotations), each also as a PNG table in the previous study's style.
+- `src/graphics.py` rewritten: 18 charts (3 scenarios × 6 metrics), AVL × Rubro-Negra, lines + markers with n on a
+  log axis (instead of bars on a log axis, which misrepresent length), log y for times/rotations, 95% CI error bars on
+  time charts, legend + direct labels. Followed the dataviz skill (validated palette slots, thin marks, recessive grid).
+  After rendering and inspecting: fixed overlapping lines (RB thicker underneath, AVL thinner on top), label collisions
+  and title alignment.
+- `src/theoretical_graphics.py` rewritten: per tree × scenario, least-squares fit of build time to c·n·log₂(n) + d and of
+  mean height to a·log₂(n) + b (charts with theoretical limit and minimum height log₂(n+1)), plus summary tables
+  `data/tables/regressao/tabela_regressao_{construcao,altura}.csv|png`. Results: AVL a = 0.99 (sorted) / 1.21 (random)
+  vs 1.44; RB a = 2.02 (sorted) / 1.22 (random) vs 2; build time R² ≈ 0.99 for sorted/inverted and ≈ 0.98 for random
+  (random grows faster than n·log n at large n).
+- Updated README.md and CLAUDE.md.
+
+**Files changed:** `src/table.py`, `src/graphics.py`, `src/theoretical_graphics.py`, `README.md`, `CLAUDE.md`,
+`docs/ai_log.md`; generated `data/tables/**`, `data/graphics/**`.
+
+## 2026-12-05 — Regression charts: both trees per scenario, no regression tables
+
+**Prompt:**
+
+> A regressao deve mostrar para cada cenario, em grafico, a curva da avl, rb e a curva da regressao e a teorica. Nao precisamos de tabela para regressao.
+
+(When asked what the theoretical curve for build time should be, the user answered by quoting the spec: "Tempo de
+construção em função de n: comparar o ajuste com a forma n·log(n) e Altura em função de n: ajustar a altura média ao
+modelo a·log₂(n) + b e comparar o coeficiente a obtido com os limites teóricos de altura de cada árvore
+(aproximadamente 1,44·log₂(n) para a AVL e 2·log₂(n) para a Rubro-Negra)".)
+
+**Response summary:**
+
+- `src/theoretical_graphics.py` rewritten: per scenario, two charts with both trees.
+  - Build time: measured means (95% CI bars), each tree's least-squares fit c·n·log₂n + d (solid), and the pure
+    n·log₂n form k·n·log₂n anchored at the n = 1,000 measurement (dashed).
+  - Height: measured means, each tree's fit a·log₂n + b (solid), and the theoretical limits 1.44·log₂n and 2·log₂n (dashed).
+  - Coefficients (c, d, a, b, R², a / a teórico) are shown in the legend and printed to the terminal.
+- Regression tables removed (`save_summary`, `data/tables/regressao/`); the per-tree folders
+  `data/graphics/{avl,rb}_regressao/` were replaced by `data/graphics/regressao/`.
+- README.md and CLAUDE.md updated.
+
+**Files changed:** `src/theoretical_graphics.py`, `README.md`, `CLAUDE.md`, `docs/ai_log.md`; generated
+`data/graphics/regressao/*.png`; removed `data/tables/regressao/`, `data/graphics/avl_regressao/`, `data/graphics/rb_regressao/`.

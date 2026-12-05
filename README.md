@@ -2,7 +2,7 @@
 
 This project compares AVL and Red-Black trees experimentally. Both guarantee O(log n) height, but the AVL tree keeps a stricter balance (lower trees) while the Red-Black tree accepts a looser balance in exchange for fewer restructurings. The C program builds each tree from the same keys, measures build, search, and removal times, and records the tree height and the number of rotations. Python scripts compute the statistics and generate tables and charts.
 
-> **Status:** both trees (with removal) and their benchmarks are implemented. The Python analysis scripts (adapted from a previous Insertion Sort / Merge Sort study) are in progress.
+> **Status:** both trees (with removal), their benchmarks, and the Python analysis (tables, comparison charts, and regressions) are implemented.
 
 ## Experiment
 
@@ -60,7 +60,19 @@ python -m pip install -r requirements.txt
 
 On Ubuntu/Debian, if creating the environment fails because `ensurepip` is missing, install `python3-venv` with `sudo apt install python3-venv`.
 
-The scripts in `src/` (`table.py`, `graphics.py`, `theoretical_graphics.py`) are being adapted to the tree data. They will compute the mean, standard deviation, 95% confidence interval, minimum, and maximum of the times, the mean height and rotations, comparison charts with 95% confidence interval error bars, and the regressions (build time against n·log n, height against a·log₂(n) + b).
+Then run the three scripts from the project root, in this order (the chart scripts read the tables):
+
+```bash
+.venv/bin/python src/table.py                # statistics tables (CSV + PNG)
+.venv/bin/python src/graphics.py             # AVL × Red-Black comparison charts
+.venv/bin/python src/theoretical_graphics.py  # regressions against the theoretical models
+```
+
+- `table.py`: for each tree and scenario, the mean, sample standard deviation, 95% confidence interval (Student's t), minimum, and maximum of the build, search, and removal times (in milliseconds), and the mean height and mean rotations.
+- `graphics.py`: one chart per scenario and metric comparing both trees (build, search, and removal time with 95% confidence interval error bars; mean height; mean build and removal rotations).
+- `theoretical_graphics.py`: two regression charts per scenario, each with both trees, using least-squares fits on the means (the coefficients are shown in the legend and printed to the terminal):
+  - **Build time:** the measured means, each tree's fit T(n) = c·n·log₂(n) + d, and the pure n·log₂(n) form scaled to the measurement at n = 1,000.
+  - **Height:** the measured mean heights, each tree's fit h(n) = a·log₂(n) + b, and the theoretical limits 1.44·log₂(n) (AVL) and 2·log₂(n) (Red-Black).
 
 ## Output
 
@@ -95,10 +107,20 @@ n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rot
 │   ├── red-black/
 │   │   ├── tree/red-black-tree.c / .h       # Red-Black tree: insert, remove, search, height, rotations, validation
 │   │   └── benchmark/rb-benchmark.c / .h    # Red-Black measurements for each scenario
-│   ├── table.py                      # Statistics and tables (being adapted)
-│   ├── graphics.py                   # Comparison charts (being adapted)
-│   └── theoretical_graphics.py       # Regressions and theoretical models (being adapted)
-├── data/                             # Generated CSV files, tables, and charts
+│   ├── table.py                      # Statistics tables
+│   ├── graphics.py                   # AVL × Red-Black comparison charts
+│   └── theoretical_graphics.py       # Regressions and theoretical models
+├── data/
+│   ├── avl/, red-black/              # Raw measurements (one CSV per scenario)
+│   ├── tables/
+│   │   └── {avl,red-black}/{crescente,decrescente,aleatorio}/
+│   │       ├── tabela_{construcao,busca,remocao}.csv + table_{avl,rb}_{metric}_{scenario}.png
+│   │       └── tabela_altura_rotacoes.csv + table_{avl,rb}_altura_rotacoes_{scenario}.png
+│   └── graphics/
+│       ├── {crescente,decrescente,aleatorio}/
+│       │   └── graph_avl_rb_{construcao,busca,remocao,altura,rotacoes,rotacoes_remocao}_{scenario}.png
+│       └── regressao/
+│           └── graph_avl_rb_regressao_{construcao,altura}_{scenario}.png
 ├── docs/
 │   └── reference_material.pdf        # Assignment specification
 ├── Makefile
