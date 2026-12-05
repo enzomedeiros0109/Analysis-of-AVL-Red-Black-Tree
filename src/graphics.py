@@ -1,133 +1,177 @@
-"""Gera gráficos de barras comparando os algoritmos em cada cenário.
-
-Execute da raiz do projeto: .venv/bin/python src/graphics.py
-"""
-
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, NullLocator
 import pandas as pd
 
+from table import CI_TITLE, EXPECTED_REPETITIONS, SCENARIOS, STRUCTURE_HEADERS, STRUCTURE_METRICS, \
+    TABLES_DIRECTORY, TIME_METRICS, format_input
 
-RAIZ = Path(__file__).resolve().parent.parent
-PASTA_TABELAS = RAIZ / "data" / "tables"
-PASTA_GRAFICOS = RAIZ / "data" / "graphics"
-ALGORITMOS = {
-    "insertion": ("Insertion Sort", "#e07828"),
-    "merge": ("Merge Sort", "#2378ae"),
+
+GRAPHICS_DIRECTORY = TABLES_DIRECTORY.parent / "graphics"
+TREES = {
+    "avl": ("AVL", "#257de0", "o", 1.8, 5.5, 4),
+    "red-black": ("Rubro-Negra", "#f47230", "s", 3.6, 8, 3),
 }
-CENARIOS = {
-    "best": "Melhor caso",
-    "medium": "Caso médio",
-    "worst": "Pior caso",
-}
+TEXT_PRIMARY = "#191919"
+TEXT_SECONDARY = "#666666"
+GRID_COLOR = "#e3e3e3"
+LOG_SCALE_METRICS = {"rotacoes", "rotacoes_remocao"}
 
 
-def ler_tabela(arquivo):
-    """Lê médias e os dois limites do IC de 95% do CSV da tabela."""
-    tabela = pd.read_csv(arquivo, header=[0, 1])
-    tabela.columns = [
-        subtitulo if titulo == "Intervalo de Confiança 95% (s)" else titulo
-        for titulo, subtitulo in tabela.columns
+def read_time_table(path):
+    table = pd.read_csv(path, header=[0, 1])
+    table.columns = [
+        subtitle if title == CI_TITLE else title
+        for title, subtitle in table.columns
     ]
-    tabela = tabela.rename(columns={
-        "inferior": "Limite inferior", "superior": "Limite superior",
-    }).set_index("Entrada")
-    colunas = {"Média (s)", "Limite inferior", "Limite superior"}
-    if not colunas.issubset(tabela.columns):
-        raise ValueError(f"Colunas necessárias ausentes em {arquivo}.")
-    if tabela.index.has_duplicates:
-        raise ValueError(f"Entradas repetidas em {arquivo}.")
+    table = table.set_index("Entrada").sort_index()
 
-    for entrada, linha in tabela.iterrows():
-        inferior = linha["Limite inferior"]
-        superior = linha["Limite superior"]
-        media = linha["Média (s)"]
-        if not 0 < inferior <= media <= superior:
-            raise ValueError(f"IC de 95% inconsistente em {arquivo}, entrada {entrada}.")
-    return tabela
+    for n, row in table.iterrows():
+        if not row["inferior"] <= row["Média (ms)"] <= row["superior"]:
+            raise ValueError(f"IC de 95% inconsistente em {path}, entrada {n}.")
+
+    return table
 
 
-def gerar_grafico(cenario, nome_cenario, pasta_tabelas, pasta_graficos):
-    """Cria um gráfico comparativo e o salva na pasta do cenário."""
-    dados = {
-        algoritmo: ler_tabela(pasta_tabelas / algoritmo / cenario / "tabela.csv")
-        for algoritmo in ALGORITMOS
-    }
-    entradas = sorted(set().union(*(tabela.index for tabela in dados.values())))
-    if not entradas:
-        raise ValueError(f"Nenhuma entrada para o cenário {cenario}.")
+def read_structure_table(path):
+    table = pd.read_csv(path)
+    if list(table.columns) != STRUCTURE_HEADERS:
+        raise ValueError(f"Colunas inesperadas em {path}.")
+    return table.set_index("Entrada").sort_index()
 
-    figura, eixo = plt.subplots(figsize=(18, 8.5))
-    limites_inferiores = []
-    limites_superiores = []
-    largura = 0.38
 
-    for indice, (algoritmo, (nome_algoritmo, cor)) in enumerate(ALGORITMOS.items()):
-        tabela = dados[algoritmo]
-        presentes = [(i, entrada) for i, entrada in enumerate(entradas) if entrada in tabela.index]
-        posicoes = [i + (indice - 0.5) * largura for i, _ in presentes]
-        medias = [tabela.at[entrada, "Média (s)"] for _, entrada in presentes]
-        inferiores = [tabela.at[entrada, "Limite inferior"] for _, entrada in presentes]
-        superiores = [tabela.at[entrada, "Limite superior"] for _, entrada in presentes]
-        limites_inferiores.extend(inferiores)
-        limites_superiores.extend(superiores)
+def style_axis(axis, inputs, y_label):
+    axis.set_xscale("log")
+    axis.xaxis.set_major_locator(FixedLocator(inputs))
+    axis.xaxis.set_minor_locator(NullLocator())
+    axis.set_xticklabels([format_input(n) for n in inputs], rotation=0)
+    axis.set_xlim(min(inputs) / 1.25, max(inputs) * 2.4)
+    axis.set_xlabel("Tamanho da entrada (n) — escala logarítmica", fontsize=11, color=TEXT_SECONDARY)
+    axis.set_ylabel(y_label, fontsize=11, color=TEXT_SECONDARY)
+    axis.grid(axis="y", which="major", color=GRID_COLOR, linewidth=0.8, linestyle="-")
+    axis.set_axisbelow(True)
+    axis.spines[["top", "right"]].set_visible(False)
+    axis.spines[["left", "bottom"]].set_color("#bdbdbd")
+    axis.tick_params(axis="both", labelsize=9.5, colors=TEXT_SECONDARY)
 
-        eixo.bar(posicoes, medias, width=largura, color=cor, label=nome_algoritmo, zorder=3)
-        eixo.errorbar(
-            posicoes,
-            medias,
-            yerr=[
-                [media - inferior for media, inferior in zip(medias, inferiores)],
-                [superior - media for media, superior in zip(medias, superiores)],
-            ],
-            fmt="none",
-            ecolor="#172638",
-            elinewidth=1.3,
-            capsize=4,
-            capthick=1.3,
-            label="IC 95%" if indice == 0 else "_nolegend_",
-            zorder=4,
+
+def label_line_ends(axis, ends):
+    figure = axis.figure
+    figure.canvas.draw()
+    positions = []
+    for name, x, y in ends:
+        points = axis.transData.transform((x, y))[1] * 72 / figure.dpi
+        positions.append([name, x, y, points])
+
+    positions.sort(key=lambda item: item[3])
+    offsets = [0.0] * len(positions)
+    minimum_gap = 15
+    for index in range(1, len(positions)):
+        gap = (positions[index][3] + offsets[index]) - (positions[index - 1][3] + offsets[index - 1])
+        if gap < minimum_gap:
+            shift = (minimum_gap - gap) / 2
+            offsets[index - 1] -= shift
+            offsets[index] += shift
+
+    for (name, x, y, _), offset in zip(positions, offsets):
+        axis.annotate(
+            name, xy=(x, y), xytext=(10, offset), textcoords="offset points",
+            ha="left", va="center", fontsize=11, color=TEXT_PRIMARY, fontweight="bold",
         )
 
-    eixo.set_yscale("log")
-    eixo.set_ylim(min(limites_inferiores) / 1.8, max(limites_superiores) * 1.8)
-    eixo.set_xticks(range(len(entradas)))
-    eixo.set_xticklabels([f"{int(n):,}".replace(",", ".") for n in entradas])
-    eixo.set_xlabel("Entrada (n)", fontsize=12)
-    eixo.set_ylabel("Tempo médio de execução (s) — escala logarítmica", fontsize=12)
-    eixo.set_title(f"Insertion Sort × Merge Sort — {nome_cenario}", fontsize=18, pad=20)
-    itens, rotulos = eixo.get_legend_handles_labels()
-    ordem = ["Insertion Sort", "Merge Sort", "IC 95%"]
-    eixo.legend(
-        [itens[rotulos.index(rotulo)] for rotulo in ordem],
-        ordem,
-        title="Algoritmo e intervalo de confiança",
-        loc="upper left",
+
+def finish_figure(figure, axis, title, subtitle, path):
+    axis.set_title(subtitle, fontsize=11, color=TEXT_SECONDARY, loc="left", pad=12)
+    axis.legend(loc="upper left", frameon=False, fontsize=10.5, labelcolor=TEXT_PRIMARY)
+    figure.tight_layout(rect=(0, 0, 1, 0.93))
+    figure.text(axis.get_position().x0, 0.965, title, fontsize=17, color=TEXT_PRIMARY,
+                ha="left", va="center", fontweight="bold")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(path, dpi=180, facecolor="white")
+    plt.close(figure)
+
+
+def plot_time_metric(scenario, scenario_name, metric, metric_name, tables_directory, graphics_directory):
+    figure, axis = plt.subplots(figsize=(12, 6.5))
+    ends = []
+    inputs = None
+
+    for tree_folder, (tree_name, color, marker, line_width, marker_size, layer) in TREES.items():
+        table = read_time_table(tables_directory / tree_folder / scenario / f"tabela_{metric}.csv")
+        inputs = list(table.index)
+        means = table["Média (ms)"]
+
+        axis.errorbar(
+            table.index, means,
+            yerr=[means - table["inferior"], table["superior"] - means],
+            color=color, marker=marker, markersize=marker_size, linewidth=line_width,
+            markeredgecolor="white", markeredgewidth=1,
+            ecolor=color, elinewidth=1.2, capsize=4, capthick=1.2,
+            label=tree_name, zorder=layer,
+        )
+        ends.append((tree_name, table.index[-1], means.iloc[-1]))
+
+    axis.set_yscale("log")
+    style_axis(axis, inputs, "Tempo médio (ms) — escala logarítmica")
+    label_line_ends(axis, ends)
+    finish_figure(
+        figure, axis,
+        f"{metric_name} — {scenario_name}",
+        f"AVL × Rubro-Negra · média de {EXPECTED_REPETITIONS} repetições · "
+        "barras de erro: intervalo de confiança de 95%",
+        graphics_directory / scenario / f"graph_avl_rb_{metric}_{scenario}.png",
     )
-    eixo.grid(axis="y", which="major", color="#d8e0e8", linewidth=0.8)
-    eixo.set_axisbelow(True)
-    eixo.spines[["top", "right"]].set_visible(False)
-    eixo.tick_params(axis="both", labelsize=10)
-    figura.tight_layout()
-
-    pasta = pasta_graficos / cenario
-    pasta.mkdir(parents=True, exist_ok=True)
-    arquivo = pasta / f"graph_insertion_merge_{cenario}.png"
-    figura.savefig(arquivo, dpi=180, facecolor="white")
-    plt.close(figura)
-    print(f"{nome_cenario}: {arquivo}")
 
 
-def gerar_graficos(pasta_tabelas=PASTA_TABELAS, pasta_graficos=PASTA_GRAFICOS):
-    """Gera os três gráficos comparativos em data/graphics."""
-    pasta_tabelas = Path(pasta_tabelas)
-    pasta_graficos = Path(pasta_graficos)
-    for cenario, nome_cenario in CENARIOS.items():
-        gerar_grafico(cenario, nome_cenario, pasta_tabelas, pasta_graficos)
+def plot_structure_metric(scenario, scenario_name, metric, metric_name, tables_directory, graphics_directory):
+    figure, axis = plt.subplots(figsize=(12, 6.5))
+    ends = []
+    inputs = None
+
+    for tree_folder, (tree_name, color, marker, line_width, marker_size, layer) in TREES.items():
+        table = read_structure_table(tables_directory / tree_folder / scenario / "tabela_altura_rotacoes.csv")
+        inputs = list(table.index)
+        values = table[metric_name]
+
+        axis.plot(
+            table.index, values,
+            color=color, marker=marker, markersize=marker_size, linewidth=line_width,
+            markeredgecolor="white", markeredgewidth=1,
+            label=tree_name, zorder=layer,
+        )
+        ends.append((tree_name, table.index[-1], values.iloc[-1]))
+
+    if metric in LOG_SCALE_METRICS:
+        axis.set_yscale("log")
+        y_label = f"{metric_name} — escala logarítmica"
+    else:
+        axis.set_ylim(bottom=0)
+        y_label = metric_name
+
+    style_axis(axis, inputs, y_label)
+    label_line_ends(axis, ends)
+    finish_figure(
+        figure, axis,
+        f"{metric_name} — {scenario_name}",
+        f"AVL × Rubro-Negra · média de {EXPECTED_REPETITIONS} repetições",
+        graphics_directory / scenario / f"graph_avl_rb_{metric}_{scenario}.png",
+    )
+
+
+def generate_graphics(tables_directory=TABLES_DIRECTORY, graphics_directory=GRAPHICS_DIRECTORY):
+    tables_directory = Path(tables_directory)
+    graphics_directory = Path(graphics_directory)
+
+    for scenario, scenario_name in SCENARIOS.items():
+        for metric, (_, metric_name) in TIME_METRICS.items():
+            plot_time_metric(scenario, scenario_name, metric, metric_name, tables_directory, graphics_directory)
+        for metric, (_, metric_name) in STRUCTURE_METRICS.items():
+            plot_structure_metric(scenario, scenario_name, metric, metric_name, tables_directory, graphics_directory)
+        print(f"{scenario_name}: {graphics_directory / scenario}")
 
 
 if __name__ == "__main__":
-    gerar_graficos()
+    generate_graphics()

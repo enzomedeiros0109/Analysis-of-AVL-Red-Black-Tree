@@ -1,159 +1,141 @@
 from pathlib import Path
 
 import matplotlib
-
 matplotlib.use("Agg")
-
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter, MultipleLocator
 import numpy as np
-from numpy.polynomial import Polynomial
 
-from graphics import ler_tabela
-
-
-ROOT = Path(__file__).resolve().parent.parent
-TABLES_DIRECTORY = ROOT / "data" / "tables"
-GRAPHICS_DIRECTORY = ROOT / "data" / "graphics"
-ALGORITHMS = {
-    "insertion": ("Insertion Sort", "#e07828"),
-    "merge": ("Merge Sort", "#2378ae"),
-}
-CASES = {
-    "worst": "Pior caso",
-    "medium": "Caso médio",
-    "best": "Melhor caso",
-}
+from graphics import GRAPHICS_DIRECTORY, GRID_COLOR, TEXT_SECONDARY, TREES, finish_figure, \
+    read_structure_table, read_time_table, style_axis
+from table import EXPECTED_REPETITIONS, SCENARIOS, TABLES_DIRECTORY, format_input
 
 
-def theoretical_growth(inputs, algorithm, case):
-    if algorithm == "merge":
-        return inputs * np.log2(inputs), r"n\log_2(n)"
-    if case == "best":
-        return inputs, "n"
-    return inputs ** 2, "n^2"
+REGRESSION_DIRECTORY = GRAPHICS_DIRECTORY / "regressao"
+THEORETICAL_HEIGHT = {"avl": 1.44, "red-black": 2.0}
 
 
-def polynomial_equation(coefficients):
-    terms = []
-    for power, coefficient in reversed(list(enumerate(coefficients))):
-        if coefficient == 0:
-            continue
-        mantissa, exponent = f"{abs(coefficient):.4e}".split("e")
-        term = fr"{mantissa}\times10^{{{int(exponent)}}}"
-        if power == 1:
-            term += r"\,n"
-        elif power > 1:
-            term += fr"\,n^{{{power}}}"
-        if not terms:
-            terms.append(f"-{term}" if coefficient < 0 else term)
-        else:
-            sign = "-" if coefficient < 0 else "+"
-            terms.append(f"{sign} {term}")
-    return r"\widehat{T}(n) = " + (" ".join(terms) or "0")
+def linear_fit(x, y):
+    slope, intercept = np.polyfit(x, y, 1)
+    predicted = slope * x + intercept
+    r_squared = 1 - np.sum((y - predicted) ** 2) / np.sum((y - np.mean(y)) ** 2)
+    return slope, intercept, r_squared
 
 
-def generate_chart(algorithm, case, tables_directory, graphics_directory):
-    table_file = tables_directory / algorithm / case / "tabela.csv"
-    table = ler_tabela(table_file).sort_index()
-    inputs = table.index.to_numpy(dtype=float)
-    measured_times = table["Média (s)"].to_numpy(dtype=float)
+def scientific(value):
+    mantissa, exponent = f"{value:.3e}".split("e")
+    return rf"{mantissa}\times10^{{{int(exponent)}}}"
 
-    if (
-        inputs.size == 0
-        or not np.isfinite(inputs).all()
-        or not np.isfinite(measured_times).all()
-        or (inputs <= 1).any()
-        or (measured_times <= 0).any()
-    ):
-        raise ValueError(f"Dados inválidos para o modelo teórico em {table_file}.")
 
-    degree = 1 if algorithm == "insertion" and case == "best" else 2
-    if inputs.size <= degree:
-        raise ValueError(f"Dados insuficientes para a regressão em {table_file}.")
-    regression = Polynomial.fit(inputs, measured_times, degree)
-    equation = polynomial_equation(regression.convert().coef)
+def plot_build_regression(scenario, scenario_name, tables_directory, output_directory):
+    figure, axis = plt.subplots(figsize=(12, 6.5))
+    largest = 0
 
-    growth, _ = theoretical_growth(inputs, algorithm, case)
-    growth_scale = growth.max()
-    scaled_growth = growth / growth_scale
-    coefficient = (
-        np.dot(scaled_growth, measured_times)
-        / np.dot(scaled_growth, scaled_growth)
-        / growth_scale
-    )
-    curve_inputs = np.linspace(inputs.min(), inputs.max(), 400)
-    curve_growth, formula = theoretical_growth(curve_inputs, algorithm, case)
-    regression_times = regression(curve_inputs)
-    algorithm_name, color = ALGORITHMS[algorithm]
+    for tree, (tree_name, color, marker, line_width, marker_size, layer) in TREES.items():
+        table = read_time_table(tables_directory / tree / scenario / "tabela_construcao.csv")
+        n = table.index.to_numpy(dtype=float)
+        means = table["Média (ms)"].to_numpy(dtype=float)
+        n_log_n = n * np.log2(n)
+        c, d, r_squared = linear_fit(n_log_n, means)
+        k = means[0] / n_log_n[0]
+        largest = max(largest, n.max())
 
-    figure, axis = plt.subplots(figsize=(14, 8))
-    axis.plot(
-        inputs,
-        measured_times,
-        color=color,
-        marker="o",
-        linestyle="none",
-        markersize=6,
-        label="Dados medidos: tempo médio (s)",
-        zorder=6,
-    )
-    axis.plot(
-        curve_inputs,
-        coefficient * curve_growth,
-        color="#172638",
-        linestyle="--",
-        linewidth=2,
-        label=fr"Modelo teórico: $T(n) = c\,{formula}$",
-        zorder=5,
-    )
-    axis.plot(
-        curve_inputs,
-        regression_times,
-        color="#287a43",
-        linestyle="-",
-        linewidth=2,
-        label=fr"Regressão polinomial: ${equation}$",
-        zorder=4,
-    )
-    axis.set_xscale("linear")
-    axis.set_yscale("linear")
-    axis.set_xlim(left=0)
-    axis.set_ylim(bottom=min(0, regression_times.min()))
-    axis.ticklabel_format(axis="x", style="plain")
-    axis.set_xlabel("Tamanho da entrada (n) — escala linear", fontsize=12)
-    axis.set_ylabel("Tempo de execução T(n) (s) — escala linear", fontsize=12)
-    axis.set_title(
-        f"{algorithm_name} — {CASES[case]}\n"
-        "Dados medidos, regressão polinomial e modelo teórico",
-        fontsize=18,
-        pad=18,
-    )
-    axis.legend()
-    axis.grid(which="major", color="#d8e0e8", linewidth=0.8)
+        curve = np.linspace(n.min(), n.max(), 400)
+        curve_log = curve * np.log2(curve)
+        axis.plot(
+            curve, c * curve_log + d, color=color, linewidth=line_width * 0.8, zorder=layer,
+            label=rf"{tree_name} — regressão $c\,n\log_2 n + d$   "
+                  rf"($c = {scientific(c)}$, $d = {d:.3g}$ ms, $R^2 = {r_squared:.4f}$)",
+        )
+        axis.plot(
+            curve, k * curve_log, color=color, linewidth=1.6, linestyle="--", zorder=layer - 1,
+            label=rf"{tree_name} — forma teórica $k\,n\log_2 n$ (ancorada em n = 1.000)",
+        )
+        axis.errorbar(
+            n, means,
+            yerr=[means - table["inferior"].to_numpy(), table["superior"].to_numpy() - means],
+            fmt=marker, color=color, markersize=marker_size + 1.5,
+            markeredgecolor="white", markeredgewidth=1,
+            ecolor=color, elinewidth=1.2, capsize=4, capthick=1.2,
+            label=f"{tree_name} — tempo médio medido (IC 95%)", zorder=layer + 2,
+        )
+        print(f"{tree_name} — {scenario_name}: c = {c:.4g} ms, d = {d:.4g} ms, R² = {r_squared:.4f}")
+
+    axis.set_xlim(0, largest * 1.04)
+    axis.set_ylim(bottom=0)
+    axis.xaxis.set_major_locator(MultipleLocator(100000))
+    axis.xaxis.set_major_formatter(FuncFormatter(lambda value, _: format_input(value)))
+    axis.set_xlabel("Tamanho da entrada (n) — escala linear", fontsize=11, color=TEXT_SECONDARY)
+    axis.set_ylabel("Tempo médio de construção (ms) — escala linear", fontsize=11, color=TEXT_SECONDARY)
+    axis.grid(axis="y", color=GRID_COLOR, linewidth=0.8, linestyle="-")
     axis.set_axisbelow(True)
     axis.spines[["top", "right"]].set_visible(False)
-    figure.tight_layout()
+    axis.spines[["left", "bottom"]].set_color("#bdbdbd")
+    axis.tick_params(axis="both", labelsize=9.5, colors=TEXT_SECONDARY)
 
-    output_directory = graphics_directory / f"{algorithm}_theoretical"
-    output_directory.mkdir(parents=True, exist_ok=True)
-    output_file = output_directory / f"graph_{algorithm}_theoretical_{case}.png"
-    figure.savefig(output_file, dpi=180, facecolor="white")
-    plt.close(figure)
-    print(f"{algorithm_name} — {CASES[case]}: {output_file}")
-    return output_file
+    finish_figure(
+        figure, axis,
+        f"Regressão do tempo de construção — {scenario_name}",
+        f"AVL × Rubro-Negra · mínimos quadrados sobre as médias de {EXPECTED_REPETITIONS} repetições",
+        output_directory / f"graph_avl_rb_regressao_construcao_{scenario}.png",
+    )
 
 
-def generate_graphics(
-    tables_directory=TABLES_DIRECTORY,
-    graphics_directory=GRAPHICS_DIRECTORY,
-):
+def plot_height_regression(scenario, scenario_name, tables_directory, output_directory):
+    figure, axis = plt.subplots(figsize=(12, 6.5))
+    inputs = None
+    top = 0
+
+    for tree, (tree_name, color, marker, line_width, marker_size, layer) in TREES.items():
+        table = read_structure_table(tables_directory / tree / scenario / "tabela_altura_rotacoes.csv")
+        inputs = list(table.index)
+        n = table.index.to_numpy(dtype=float)
+        heights = table["Altura média"].to_numpy(dtype=float)
+        a, b, r_squared = linear_fit(np.log2(n), heights)
+        theoretical = THEORETICAL_HEIGHT[tree]
+
+        curve = np.geomspace(n.min(), n.max(), 200)
+        theoretical_curve = theoretical * np.log2(curve)
+        top = max(top, theoretical_curve.max(), heights.max())
+
+        axis.plot(
+            curve, a * np.log2(curve) + b, color=color, linewidth=line_width * 0.8, zorder=layer,
+            label=rf"{tree_name} — regressão $a\,\log_2 n + b$   "
+                  rf"($a = {a:.3f}$, $b = {b:.3f}$, $R^2 = {r_squared:.4f}$)",
+        )
+        axis.plot(
+            curve, theoretical_curve, color=color, linewidth=1.6, linestyle="--", zorder=layer - 1,
+            label=rf"{tree_name} — limite teórico ${theoretical:g}\,\log_2 n$",
+        )
+        axis.plot(
+            n, heights, linestyle="none", marker=marker, color=color, markersize=marker_size + 1.5,
+            markeredgecolor="white", markeredgewidth=1, zorder=layer + 2,
+            label=f"{tree_name} — altura média medida",
+        )
+        print(f"{tree_name} — {scenario_name}: a = {a:.4f} (teórico {theoretical:g}, "
+              f"a / a teórico = {a / theoretical:.3f}), b = {b:.4f}, R² = {r_squared:.4f}")
+
+    style_axis(axis, inputs, "Altura média")
+    axis.set_xlim(min(inputs) / 1.25, max(inputs) * 1.25)
+    axis.set_ylim(0, top * 1.45)
+
+    finish_figure(
+        figure, axis,
+        f"Regressão da altura — {scenario_name}",
+        f"AVL × Rubro-Negra · ajuste a·log₂(n) + b sobre a altura média de {EXPECTED_REPETITIONS} repetições",
+        output_directory / f"graph_avl_rb_regressao_altura_{scenario}.png",
+    )
+
+
+def generate_graphics(tables_directory=TABLES_DIRECTORY, output_directory=REGRESSION_DIRECTORY):
     tables_directory = Path(tables_directory)
-    graphics_directory = Path(graphics_directory)
-    return [
-        generate_chart(algorithm, case, tables_directory, graphics_directory)
-        for algorithm in ALGORITHMS
-        for case in CASES
-    ]
+    output_directory = Path(output_directory)
+
+    for scenario, scenario_name in SCENARIOS.items():
+        plot_build_regression(scenario, scenario_name, tables_directory, output_directory)
+        plot_height_regression(scenario, scenario_name, tables_directory, output_directory)
+
+    print(f"\nGráficos salvos em: {output_directory}")
 
 
 if __name__ == "__main__":

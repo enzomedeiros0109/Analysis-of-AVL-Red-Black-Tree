@@ -107,4 +107,15 @@ Dependencies in `requirements.txt` (pandas, scipy, matplotlib, numpy).
 - Height and rotations: mean (constant across repetitions in ascending/descending scenarios).
 - Charts: AVL vs RB, one per scenario and metric, 95% CI error bars on time charts.
 - Regression: build time vs n compared to n·log(n); mean height fit to a·log₂(n) + b, compare a with ≈1.44 (AVL)
-  and ≈2 (RB).
+  and ≈2 (RB). Charts only, no regression tables: per scenario one build chart and one height chart, each with AVL
+  and RB data, each tree's fit and the theoretical curve (build: k·n·log₂n anchored at n = 1000; height: 1.44/2·log₂n).
+  Coefficients go in the legend and the terminal.
+- Run order: `table.py` → `graphics.py` → `theoretical_graphics.py` (charts read the tables; `graphics.py` imports
+  constants/helpers from `table.py`, `theoretical_graphics.py` from both). Times shown in **milliseconds** in
+  tables/charts (raw CSVs stay in seconds).
+- Output: `data/tables/{avl,red-black}/{crescente,decrescente,aleatorio}/tabela_{construcao,busca,remocao,altura_rotacoes}.csv`
+  + `table_{avl,rb}_..._{scenario}.png`; `data/graphics/{scenario}/graph_avl_rb_{metric}_{scenario}.png`
+  (metrics: construcao, busca, remocao, altura, rotacoes, rotacoes_remocao); `data/graphics/regressao/graph_avl_rb_regressao_{construcao,altura}_{scenario}.png`.
+- Chart style (dataviz skill): lines + markers, x = n on log scale, log y for times/rotations; AVL `#257de0` circle
+  (thin, on top), Red-Black `#f47230` square (thick, below) so overlapping lines stay visible; legend + direct labels.
+- Python setup needs `python3.14-venv` (apt) — `python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt`.
