@@ -2,7 +2,7 @@
 
 This project compares AVL and Red-Black trees experimentally. Both guarantee O(log n) height, but the AVL tree keeps a stricter balance (lower trees) while the Red-Black tree accepts a looser balance in exchange for fewer restructurings. The C program builds each tree from the same keys, measures build, search, and removal times, and records the tree height and the number of rotations. Python scripts compute the statistics and generate tables and charts.
 
-> **Status:** the AVL tree and its benchmark are implemented. The Red-Black tree and the Python analysis scripts (adapted from a previous Insertion Sort / Merge Sort study) are in progress.
+> **Status:** both trees (with removal) and their benchmarks are implemented. The Python analysis scripts (adapted from a previous Insertion Sort / Merge Sort study) are in progress.
 
 ## Experiment
 
@@ -24,7 +24,7 @@ This project compares AVL and Red-Black trees experimentally. Both guarantee O(l
   | Removal time | Total time to remove all n keys in random order until the tree is empty |
   | Removal rotations | Rotations during the removals |
 
-- **Correctness:** each tree has a validation function (AVL: BST property, stored heights, and balance factor in [-1, 1] on every node). It runs after the build, halfway through the removals, and at the end, always outside the timed regions. The program also checks that every search finds its key and every removal succeeds, and stops with an error if any check fails.
+- **Correctness:** each tree has a validation function. AVL: BST property, stored heights, and balance factor in [-1, 1] on every node. Red-Black: BST property, parent pointers, and the five Red-Black properties (every node is red or black, the root is black, NIL leaves are black, a red node has black children, every path from a node to its NIL leaves has the same number of black nodes). It runs after the build, halfway through the removals, and at the end, always outside the timed regions. The program also checks that every search finds its key and every removal succeeds, and stops with an error if any check fails.
 
 ## Requirements
 
@@ -37,10 +37,12 @@ From the project root, compile and run the benchmark:
 
 ```bash
 make        # compiles bin/benchmark
-make run    # runs the full benchmark and writes the CSV files to data/
+make run        # runs the full benchmark for both trees and writes the CSV files to data/
+make run avl    # AVL tree only
+make run rbt    # Red-Black tree only
 ```
 
-The full run overwrites the existing CSV files. For a quick check, set `REPETITIONS` in `src/main.c` to a small value (for example 2) before running `make run`.
+A run overwrites the CSV files of the trees it runs and leaves the others untouched. When both trees run, each repetition gives the same keys, searches, and removal order to the AVL tree and then to the Red-Black tree. For a quick check, set `REPETITIONS` in `src/main.c` to a small value (for example 2) before running `make run`.
 
 Other targets: `make clean` (removes compiled files), `make fclean` (removes `bin/`), `make re` (rebuilds from scratch).
 
@@ -68,6 +70,9 @@ One CSV file per tree and scenario, with one row per repetition:
 data/avl/avl_crescente.csv
 data/avl/avl_decrescente.csv
 data/avl/avl_aleatorio.csv
+data/red-black/rb_crescente.csv
+data/red-black/rb_decrescente.csv
+data/red-black/rb_aleatorio.csv
 ```
 
 Columns (Portuguese headers, times in seconds):
@@ -87,7 +92,9 @@ n,repeticao,tempo_construcao_s,tempo_busca_s,altura,rotacoes,tempo_remocao_s,rot
 │   ├── avl/
 │   │   ├── tree/avl-tree.c / .h      # AVL tree: insert, remove, search, height, rotations, validation
 │   │   └── benchmark/avl-benchmark.c / .h  # AVL measurements for each scenario
-│   ├── red-black/                    # Red-Black tree (in progress)
+│   ├── red-black/
+│   │   ├── tree/red-black-tree.c / .h       # Red-Black tree: insert, remove, search, height, rotations, validation
+│   │   └── benchmark/rb-benchmark.c / .h    # Red-Black measurements for each scenario
 │   ├── table.py                      # Statistics and tables (being adapted)
 │   ├── graphics.py                   # Comparison charts (being adapted)
 │   └── theoretical_graphics.py       # Regressions and theoretical models (being adapted)
