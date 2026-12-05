@@ -18,7 +18,9 @@ and `src/theoretical_graphics.py` are **references**: keep the same overall stru
 - Do not copy implementations verbatim from public repositories or textbooks (plagiarism rule in the spec).
 - **AI log:** the spec requires every AI prompt and response in the report appendix. After each task, append an
   entry to `docs/ai_log.md`: date, the user's prompt verbatim, a summary of the response, and files changed.
-- Remove/delete operations are **out of scope for now** (bonus item; may be added later).
+- Remove (bonus): implemented for AVL (`avl_remove`, returns whether the key was removed; rotations go to the same counter).
+  Red-Black remove comes later. The bonus counts only if both trees have it; the benchmark must then also measure total time
+  and rotations to remove all n keys in random order until empty, and validate after the removals.
 
 ## Language
 
@@ -45,7 +47,7 @@ executable, so public symbols must be prefixed (`avl_*`, `rb_*`) and types disti
 ## Tree requirements (each tree)
 
 - Integer keys. Duplicates are ignored on insert (inputs are distinct anyway).
-- `insert` (restores balance), `search` (returns whether the key is present), `get_height`, rotation counter, `validate`, `free`.
+- `insert` (restores balance), `remove` (restores balance), `search` (returns whether the key is present), `get_height`, rotation counter, `validate`, `free`.
 - **Height counts nodes:** empty tree = 0, single node = 1.
 - **Rotation counter:** +1 per single rotation; a double rotation counts as 2 (implement double rotations as two counted
   single rotations). The counter lives in the tree struct, not a global.

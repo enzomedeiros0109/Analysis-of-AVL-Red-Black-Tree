@@ -89,3 +89,25 @@ in general at the cost of an extra condition. `long long` was chosen as the simp
 offered to switch to option 3.
 
 **Files changed:** `docs/ai_log.md`.
+
+## 2026-12-05 — AVL remove
+
+**Prompt:**
+
+> Let's also include the remove method, that removes a node from the AVL Tree.
+
+**Response summary:**
+
+- Added `bool avl_remove(AVLTree *tree, int key)` (returns whether the key was found and removed).
+- Recursive `remove_node`: BST search for the key; node with 0 or 1 child is freed and replaced by its child; node with
+  2 children copies its in-order successor's key (`find_min` of the right subtree) and removes the successor from the
+  right subtree. Every node on the way back up calls the same `rebalance` used by insert, so the same four cases
+  (LL/LR/RR/RL) and the same rotation counter apply. In removal, the child of an unbalanced node can have balance 0,
+  which is why `rebalance` uses `>= 0` / `<= 0` for the single-rotation cases.
+- Tested with a scratch program (not in the repo), also with AddressSanitizer/UBSan: random insert + remove of all keys
+  for n up to 1,000,000 with validation after removals, removed keys not found, remaining keys still found, tree empty at
+  the end, remove of missing key / empty tree returns false, a hand-built case of RR with child balance 0, and
+  removal of a root with two children followed by an LR case.
+- Updated CLAUDE.md: remove is now in scope for AVL; Red-Black remove later (bonus needs both trees).
+
+**Files changed:** `src/avl/avl-tree.h`, `src/avl/avl-tree.c`, `CLAUDE.md`, `docs/ai_log.md`.

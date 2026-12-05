@@ -101,6 +101,40 @@ static AVLNode *insert_node(AVLTree *tree, AVLNode *node, int key) {
     return rebalance(tree, node);
 }
 
+static AVLNode *find_min(AVLNode *node) {
+    while (node->left != NULL) {
+        node = node->left;
+    }
+
+    return node;
+}
+
+static AVLNode *remove_node(AVLTree *tree, AVLNode *node, int key, bool *removed) {
+    if (node == NULL) {
+        return NULL;
+    }
+
+    if (key < node->key) {
+        node->left = remove_node(tree, node->left, key, removed);
+    } else if (key > node->key) {
+        node->right = remove_node(tree, node->right, key, removed);
+    } else {
+        *removed = true;
+
+        if (node->left == NULL || node->right == NULL) {
+            AVLNode *child = node->left != NULL ? node->left : node->right;
+            free(node);
+            return child;
+        }
+
+        AVLNode *successor = find_min(node->right);
+        node->key = successor->key;
+        node->right = remove_node(tree, node->right, successor->key, removed);
+    }
+
+    return rebalance(tree, node);
+}
+
 static int validate_node(const AVLNode *node, long long lower, long long upper) {
     if (node == NULL) {
         return 0;
@@ -154,6 +188,12 @@ void avl_init(AVLTree *tree) {
 
 void avl_insert(AVLTree *tree, int key) {
     tree->root = insert_node(tree, tree->root, key);
+}
+
+bool avl_remove(AVLTree *tree, int key) {
+    bool removed = false;
+    tree->root = remove_node(tree, tree->root, key, &removed);
+    return removed;
 }
 
 bool avl_search(const AVLTree *tree, int key) {

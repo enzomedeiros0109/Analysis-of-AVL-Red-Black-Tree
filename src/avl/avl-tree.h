@@ -19,6 +19,8 @@ void avl_init(AVLTree *tree);
 
 void avl_insert(AVLTree *tree, int key);
 
+bool avl_remove(AVLTree *tree, int key);
+
 bool avl_search(const AVLTree *tree, int key);
 
 int avl_get_height(const AVLTree *tree);
