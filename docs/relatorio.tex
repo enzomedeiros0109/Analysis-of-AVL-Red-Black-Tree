@@ -1,0 +1,1485 @@
+%% abtex2-modelo-trabalho-academico.tex, v-1.9.2 laurocesar
+%% Copyright 2012-2014 by abnTeX2 group at http://abntex2.googlecode.com/ 
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   http://www.latex-project.org/lppl.txt
+%% and version 1.3 or later is part of all distributions of LaTeX
+%% version 2005/12/01 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% 
+%% The Current Maintainer of this work is the abnTeX2 team, led
+%% by Lauro César Araujo. Further information are available on 
+%% http://abntex2.googlecode.com/
+%%
+%% This work consists of the files abntex2-modelo-trabalho-academico.tex,
+%% abntex2-modelo-include-comandos and abntex2-modelo-references.bib
+%%
+
+% ------------------------------------------------------------------------
+% ------------------------------------------------------------------------
+% abnTeX2: Modelo de Trabalho Academico (tese de doutorado, dissertacao de
+% mestrado e trabalhos monograficos em geral) em conformidade com 
+% ABNT NBR 14724:2011: Informacao e documentacao - Trabalhos academicos -
+% Apresentacao
+% ------------------------------------------------------------------------
+% ------------------------------------------------------------------------
+
+\documentclass[
+	% -- opções da classe memoir --
+	12pt,				% tamanho da fonte
+	openany,			% capítulos começam em pág ímpar (insere página vazia caso preciso)
+	oneside,			% para impressão em verso e anverso. Oposto a oneside
+	a4paper,			% tamanho do papel. 
+	% -- opções da classe abntex2 --
+	%chapter=TITLE,		% títulos de capítulos convertidos em letras maiúsculas
+	%section=TITLE,		% títulos de seções convertidos em letras maiúsculas
+	%subsection=TITLE,	% títulos de subseções convertidos em letras maiúsculas
+	%subsubsection=TITLE,% títulos de subsubseções convertidos em letras maiúsculas
+	% -- opções do pacote babel --
+	english,			% idioma adicional para hifenização
+	french,				% idioma adicional para hifenização
+	spanish,			% idioma adicional para hifenização
+	brazil				% o último idioma é o principal do documento
+	]{abntex2}
+
+% ---
+% Pacotes básicos 
+% ---
+\usepackage{graphicx}
+\usepackage{lmodern}			% Usa a fonte Latin Modern			
+\usepackage[T1]{fontenc}		% Selecao de codigos de fonte.
+\usepackage[utf8]{inputenc}		% Codificacao do documento (conversão automática dos acentos)
+\usepackage{lastpage}			% Usado pela Ficha catalográfica
+\usepackage{indentfirst}		% Indenta o primeiro parágrafo de cada seção.
+\usepackage{color}				% Controle das cores
+\usepackage{graphicx}			% Inclusão de gráficos
+\usepackage{microtype} 			% para melhorias de justificação
+% ---
+		
+% ---
+% Pacotes adicionais, usados apenas no âmbito do Modelo Canônico do abnteX2
+% ---
+\usepackage{lipsum}				% para geração de dummy text
+% ---
+
+% ---
+% Pacotes de citações
+% ---
+\usepackage[brazilian,hyperpageref]{backref}	 % Paginas com as citações na bibl
+\usepackage[alf]{abntex2cite}	% Citações padrão ABNT
+
+% --- 
+% CONFIGURAÇÕES DE PACOTES
+% --- 
+
+% ---
+% Configurações do pacote backref
+% Usado sem a opção hyperpageref de backref
+\renewcommand{\backrefpagesname}{Citado na(s) página(s):~}
+% Texto padrão antes do número das páginas
+\renewcommand{\backref}{}
+% Define os textos da citação
+\renewcommand*{\backrefalt}[4]{
+	\ifcase #1 %
+		Nenhuma citação no texto.%
+	\or
+		Citado na página #2.%
+	\else
+		Citado #1 vezes nas páginas #2.%
+	\fi}%
+% ---
+
+% ---
+% Informações de dados para CAPA e FOLHA DE ROSTO
+% ---
+\titulo{Atividade Prática de implementação\\Árvore AVL e Árvore Rubro-Negra}
+\autor{Enzo Sá de Medeiros e Silva}
+\local{Fortaleza, Ceará, Brasil}
+\data{2026}
+\orientador{Bruno Lopes}
+\coorientador{}
+\instituicao{%
+  Universidade de Fortaleza -- Unifor
+  \par
+  Faculdade de Engenharia da Computação
+  \par
+  Programa de Bacharelado}
+\tipotrabalho{Atividade prática}
+% O preambulo deve conter o tipo do trabalho, o objetivo, 
+% o nome da instituição e a área de concentração 
+\preambulo{Relatório sobre a atividade prática da matéria de Construção e Análise de Algoritmos da Universidade de Fortaleza.}
+% ---
+
+
+% ---
+% Configurações de aparência do PDF final
+
+% alterando o aspecto da cor azul
+\definecolor{blue}{RGB}{41,5,195}
+
+% informações do PDF
+\makeatletter
+\hypersetup{
+     	%pagebackref=true,
+		pdftitle={\@title}, 
+		pdfauthor={\@author},
+    	pdfsubject={\imprimirpreambulo},
+	    pdfcreator={LaTeX with abnTeX2},
+		pdfkeywords={abnt}{latex}{abntex}{abntex2}{trabalho acadêmico}, 
+		colorlinks=true,       		% false: boxed links; true: colored links
+    	linkcolor=blue,          	% color of internal links
+    	citecolor=blue,        		% color of links to bibliography
+    	filecolor=magenta,      		% color of file links
+		urlcolor=blue,
+		bookmarksdepth=4
+}
+\makeatother
+% --- 
+
+% --- 
+% Espaçamentos entre linhas e parágrafos 
+% --- 
+
+% O tamanho do parágrafo é dado por:
+\setlength{\parindent}{1.3cm}
+
+% Controle do espaçamento entre um parágrafo e outro:
+\setlength{\parskip}{0.2cm}  % tente também \onelineskip
+
+% ---
+% compila o indice
+% ---
+\makeindex
+% ---
+
+% ----
+% Início do documento
+% ----
+\begin{document}
+
+% Retira espaço extra obsoleto entre as frases.
+\frenchspacing 
+
+% ----------------------------------------------------------
+% ELEMENTOS PRÉ-TEXTUAIS
+% ----------------------------------------------------------
+% \pretextual
+
+% ---
+% Capa
+% ---
+\imprimircapa
+
+% ----------------------------------------------------------
+% Introdução (exemplo de capítulo sem numeração, mas presente no Sumário)
+% ----------------------------------------------------------
+\chapter*[Introdução]{Introdução}
+\addcontentsline{toc}{chapter}{Introdução}
+% ----------------------------------------------------------
+
+Este documento e seu código-fonte são provenientes da atividade prática de implementação da disciplina de Construção e Análise de Algoritmos, lecionada pelo professor Bruno Lopes na Universidade de Fortaleza (Unifor). O trabalho tem como objetivo implementar, na linguagem C, a árvore AVL e a árvore Rubro-Negra, com as operações de inserção, busca, remoção, cálculo da altura, contagem de rotações e validação da estrutura, e comparar empiricamente o desempenho das duas árvores. Para isso, foram coletados os tempos de construção, de busca e de remoção, a altura e o número de rotações de cada árvore, e foram aplicados conceitos de estatística descritiva (média, desvio padrão e intervalo de confiança de 95\%) e de regressão sobre os dados coletados, a fim de verificar se o comportamento observado é consistente com o comportamento previsto pela teoria.
+
+As duas árvores receberam as mesmas chaves, na mesma ordem, em três cenários de inserção: crescente, decrescente e aleatório. Foram utilizados dez tamanhos de entrada, $n \in \{1\,000, 2\,000, 5\,000, 10\,000, 20\,000, 50\,000, 100\,000, 200\,000, 500\,000, 1\,000\,000\}$, e cada combinação de árvore, cenário e tamanho de entrada foi executada 50 vezes.
+
+\section*{A necessidade de balanceamento}
+
+Uma árvore binária de busca organiza as chaves de modo que, para todo nó, as chaves da subárvore esquerda são menores que a chave do nó e as chaves da subárvore direita são maiores. Essa propriedade permite buscar, inserir e remover uma chave percorrendo um único caminho a partir da raiz, de modo que o custo dessas operações é proporcional à altura $h$ da árvore, ou seja, $O(h)$.
+
+A altura, entretanto, depende da ordem em que as chaves são inseridas. No melhor caso, a árvore é completa e sua altura é a mínima possível, $\lceil \log_2(n+1) \rceil$. No pior caso, quando as chaves são inseridas em ordem crescente ou decrescente, cada nova chave torna-se filha do último nó inserido, e a árvore degenera em uma lista encadeada de altura $h = n$. Nessa situação, cada operação passa a custar $O(n)$, e a construção da árvore com $n$ inserções custa
+
+\begin{equation}
+    \sum_{i=1}^{n} i = \frac{n(n+1)}{2} = O(n^2).
+    \label{eq:construcao-degenerada}
+\end{equation}
+
+Para $n = 1\,000\,000$, isso representa cerca de $5 \times 10^{11}$ comparações apenas para construir a árvore. Árvores balanceadas resolvem esse problema ao reorganizar a estrutura após cada inserção ou remoção, garantindo que a altura permaneça $O(\log n)$ para qualquer ordem de entrada. Assim, a busca, a inserção e a remoção custam $O(\log n)$ mesmo no pior caso, e a construção com $n$ inserções custa $O(n \log n)$.
+
+A reorganização é feita por meio de rotações, operações locais que alteram a forma da árvore em tempo constante e preservam a propriedade de árvore binária de busca. Uma rotação à esquerda sobre um nó $x$ torna o filho direito de $x$ a nova raiz da subárvore, e $x$ passa a ser seu filho esquerdo; a rotação à direita é simétrica.
+
+\section*{Estratégia da árvore AVL}
+
+A árvore AVL, proposta por Adelson-Velsky e Landis em 1962, adota um critério de balanceamento estrito. Cada nó armazena a altura da subárvore da qual é raiz, e o fator de balanceamento de um nó, definido como a diferença entre as alturas das subárvores esquerda e direita, deve pertencer ao conjunto $\{-1, 0, 1\}$ em todos os nós.
+
+Após uma inserção ou remoção, as alturas são atualizadas no caminho de volta até a raiz. Quando algum nó apresenta fator de balanceamento $2$ ou $-2$, o balanceamento é restaurado por uma rotação simples ou dupla, de acordo com o lado em que ocorreu o desequilíbrio:
+
+\begin{itemize}
+    \item caso esquerda-esquerda (LL): uma rotação à direita sobre o nó desbalanceado;
+    \item caso direita-direita (RR): uma rotação à esquerda sobre o nó desbalanceado;
+    \item caso esquerda-direita (LR): uma rotação à esquerda sobre o filho esquerdo, seguida de uma rotação à direita sobre o nó desbalanceado;
+    \item caso direita-esquerda (RL): uma rotação à direita sobre o filho direito, seguida de uma rotação à esquerda sobre o nó desbalanceado.
+\end{itemize}
+
+Na inserção, uma única correção, simples ou dupla, é suficiente para restaurar o balanceamento de toda a árvore. Na remoção, por outro lado, as correções podem se propagar até a raiz, com até $O(\log n)$ rotações.
+
+O critério estrito limita a altura da árvore AVL. O menor número de nós $N(h)$ de uma árvore AVL de altura $h$ satisfaz $N(h) = N(h-1) + N(h-2) + 1$, uma recorrência semelhante à da sequência de Fibonacci, da qual se obtém
+
+\begin{equation}
+    h < 1{,}4405\,\log_2(n+2) - 0{,}3277 \approx 1{,}44\,\log_2(n).
+    \label{eq:altura-avl}
+\end{equation}
+
+\section*{Estratégia da árvore Rubro-Negra}
+
+A árvore Rubro-Negra adota um critério de balanceamento mais flexível, baseado na cor de cada nó. Uma árvore Rubro-Negra deve satisfazer cinco propriedades:
+
+\begin{enumerate}
+    \item todo nó é vermelho ou preto;
+    \item a raiz é preta;
+    \item toda folha nula (NIL) é preta;
+    \item se um nó é vermelho, seus dois filhos são pretos;
+    \item para cada nó, todos os caminhos desse nó até as folhas nulas descendentes contêm o mesmo número de nós pretos, denominado altura negra.
+\end{enumerate}
+
+As propriedades 4 e 5 implicam que nenhum caminho da raiz até uma folha tem mais que o dobro do comprimento de outro, já que dois nós vermelhos não podem ser consecutivos e todos os caminhos têm a mesma quantidade de nós pretos. Disso decorre o limite de altura
+
+\begin{equation}
+    h \leq 2\,\log_2(n+1).
+    \label{eq:altura-rubro-negra}
+\end{equation}
+
+Na inserção, o novo nó é inserido como vermelho, o que preserva a altura negra, mas pode violar a propriedade 4 quando o pai também é vermelho. A correção depende da cor do tio do novo nó: se o tio for vermelho, o pai, o tio e o avô são recoloridos, e o problema é transferido para o avô, dois níveis acima; se o tio for preto, uma ou duas rotações, acompanhadas de recoloração, encerram a correção. Assim, a inserção realiza no máximo duas rotações, e a remoção, no máximo três. A maior parte das correções é feita apenas por recoloração, que não altera a forma da árvore.
+
+\section*{Resultados esperados}
+
+Com base na teoria, espera-se que as duas árvores mantenham altura logarítmica em todos os cenários, inclusive nos cenários crescente e decrescente, que degenerariam uma árvore binária de busca sem balanceamento. Por ter um critério de balanceamento mais estrito, a árvore AVL deve apresentar altura menor ou igual à da árvore Rubro-Negra, e o coeficiente $a$ do ajuste $a\log_2(n) + b$ da altura não deve ultrapassar aproximadamente $1{,}44$ na AVL e $2$ na Rubro-Negra. Em contrapartida, a árvore AVL deve realizar mais rotações que a Rubro-Negra, que corrige a maior parte das violações apenas por recoloração.
+
+Quanto ao tempo, espera-se que a construção das duas árvores cresça na forma $n\log_2(n)$, de modo que, ao dobrar $n$, o tempo aumente pouco mais de duas vezes, na razão $2\left(1 + \frac{1}{\log_2(n)}\right)$. A árvore Rubro-Negra tende a ser mais rápida na construção e na remoção, por realizar menos rotações, enquanto a árvore AVL tende a ser mais rápida na busca, por ter altura menor e, consequentemente, caminhos mais curtos.
+
+Por fim, nos cenários crescente e decrescente, a altura e o número de rotações devem ser idênticos em todas as repetições, pois a mesma sequência de chaves produz sempre a mesma árvore. Nesses cenários, apenas os tempos devem variar entre as repetições.
+
+% ----------------------------------------------------------
+% PARTE
+% ----------------------------------------------------------
+\part{Metodologia}
+% ----------------------------------------------------------
+
+\chapter{Metodologia}
+
+% ---
+\section{Especificações da máquina}
+% ---
+
+Os experimentos foram executados em um notebook Acer Nitro V 15, equipado com um processador Intel Core i5-13420H de 13ª geração, com 8 núcleos e 12 \textit{threads}, e 24 GB de memória RAM DDR5 (1x8 GB e 1x16 GB) em \textit{dual channel}.
+
+O programa foi executado na distribuição Ubuntu 26.04.1 LTS, por meio do Subsistema do Windows para Linux (WSL 2, \textit{kernel} 6.6.87.2), em um sistema Windows 11. O WSL disponibiliza aproximadamente 11,5 GB de memória RAM para uso. O programa de medição é sequencial, ou seja, executa em um único núcleo do processador. O desenvolvimento foi realizado utilizando o Visual Studio Code (VS Code).
+
+% ---
+\section{Compilador e flags}
+% ---
+
+O código-fonte foi compilado com o GCC, versão 15.2.0, por meio de um \textit{Makefile} executado pelo GNU Make, versão 4.4.1. O \textit{Makefile} compila cada arquivo-fonte em um arquivo-objeto no diretório \texttt{bin/obj/} e, em seguida, une os arquivos-objeto no executável \texttt{bin/benchmark}. As flags utilizadas foram:
+
+\begin{center}
+    \texttt{-Wall -Wextra -std=c11 -O2 -D\_POSIX\_C\_SOURCE=200809L -Isrc -MMD -MP}
+\end{center}
+
+As flags \texttt{-Wall} e \texttt{-Wextra} ativam os avisos do compilador, que indicam trechos de código suspeitos, como variáveis não utilizadas e comparações entre tipos diferentes. A flag \texttt{-std=c11} define o padrão C11 da linguagem C. A flag \texttt{-O2} ativa o nível 2 de otimização, de modo que os tempos medidos correspondem a um código otimizado, como seria utilizado na prática. A flag \texttt{-D\_POSIX\_C\_SOURCE=200809L} disponibiliza as declarações do padrão POSIX, como a função \texttt{clock\_gettime()}, a constante \texttt{CLOCK\_MONOTONIC} e a função \texttt{mkdir()}, que o padrão C11 estrito não expõe. A flag \texttt{-Isrc} permite que as inclusões de cabeçalhos sejam escritas a partir do diretório \texttt{src/}. Por fim, as flags \texttt{-MMD} e \texttt{-MP} geram arquivos de dependência, para que a alteração de um cabeçalho provoque a recompilação dos arquivos que o incluem; elas não alteram o código gerado.
+
+Como a otimização \texttt{-O2} pode eliminar laços cujo resultado não é utilizado, o laço de buscas acumula a quantidade de chaves encontradas, e o laço de remoções acumula a quantidade de chaves removidas. Ambos os valores são conferidos após a medição, o que impede que o compilador descarte as operações medidas.
+
+O programa é executado a partir da raiz do projeto. O comando \texttt{make run} executa o \textit{benchmark} das duas árvores, enquanto os comandos \texttt{make run avl} e \texttt{make run rbt} executam apenas o da árvore AVL ou apenas o da árvore Rubro-Negra, respectivamente.
+
+% ---
+\section{Geração das chaves em cada cenário}
+% ---
+
+As chaves são números inteiros distintos de $1$ a $n$. No cenário crescente, o vetor de chaves é preenchido com os valores de $1$ até $n$, em ordem crescente. No cenário decrescente, o vetor é preenchido com os valores de $n$ até $1$. No cenário aleatório, o vetor contém uma permutação aleatória dos valores de $1$ a $n$, gerada pelo algoritmo de Fisher-Yates: o vetor é preenchido em ordem crescente e, para cada posição $i$, de $n-1$ até $1$, o elemento da posição $i$ é trocado com o de uma posição $j$ sorteada uniformemente no intervalo $[0, i]$. Esse procedimento produz qualquer uma das $n!$ permutações com a mesma probabilidade e custa $O(n)$.
+
+O gerador de números pseudoaleatórios \texttt{rand()} é inicializado uma única vez, no início do programa, com \texttt{srand(time(NULL))}. Dessa forma, cada execução do programa utiliza uma semente diferente, e cada repetição do cenário aleatório utiliza uma nova permutação.
+
+Além do vetor de chaves, cada repetição gera um vetor de buscas e um vetor com a ordem de remoção. O vetor de buscas contém $n$ chaves sorteadas com reposição no intervalo de $1$ a $n$, de modo que todas as chaves buscadas existem na árvore. O vetor de remoção contém uma permutação aleatória das chaves de $1$ a $n$, também gerada pelo algoritmo de Fisher-Yates, em todos os cenários.
+
+Os três vetores são gerados uma única vez por repetição, antes de qualquer medição, e os mesmos vetores são entregues às duas árvores. Assim, em cada repetição, a árvore AVL e a árvore Rubro-Negra recebem as mesmas chaves na mesma ordem, realizam as mesmas buscas e removem as chaves na mesma ordem, o que torna a comparação entre elas justa.
+
+% ---
+\section{Procedimento de medição dos tempos}
+% ---
+
+Os tempos foram medidos com a função \texttt{clock\_gettime()}, utilizando a constante \texttt{CLOCK\_MONOTONIC}. Esse relógio é monotônico, ou seja, não é afetado por ajustes no horário do sistema, e possui resolução de nanossegundos, o que o torna adequado para medir intervalos de tempo. O instante é armazenado em uma struct \texttt{timespec}, com os campos de segundos e nanossegundos, e o tempo decorrido, em segundos, é calculado por
+
+\begin{equation}
+    t = (\mathit{fim}_{s} - \mathit{inicio}_{s}) + 10^{-9}\,(\mathit{fim}_{ns} - \mathit{inicio}_{ns}).
+    \label{eq:tempo-decorrido}
+\end{equation}
+
+As medições são feitas em lote: o relógio é lido imediatamente antes e imediatamente depois de um laço com as $n$ operações, e o tempo registrado é o tempo total dessas $n$ operações. Em cada repetição, para cada árvore, são medidos três tempos. O tempo de construção corresponde às $n$ inserções das chaves em uma árvore inicialmente vazia. O tempo de busca corresponde às $n$ buscas do vetor de buscas na árvore construída. O tempo de remoção corresponde à remoção de todas as $n$ chaves, na ordem do vetor de remoção, até que a árvore fique vazia. A remoção é medida em duas metades, com uma validação da árvore entre elas, fora da região medida, e o tempo de remoção registrado é a soma das duas metades.
+
+A alocação e o preenchimento dos vetores, a leitura da altura, a validação das árvores, a liberação da memória e a escrita dos resultados em arquivo são realizadas fora da região medida, de modo que os tempos registrados correspondem apenas às operações das árvores. A altura é obtida após a construção e é contada em nós: uma árvore vazia tem altura 0, e uma árvore com um único nó tem altura 1.
+
+Para cada tamanho de entrada, o programa executa primeiro as 50 repetições do cenário crescente, depois as do cenário decrescente e, por fim, as do cenário aleatório. Em cada repetição, a árvore AVL é medida primeiro, e a árvore Rubro-Negra é medida em seguida, com os mesmos vetores. Como há duas árvores, três cenários e dez tamanhos de entrada, o experimento compreende 60 combinações e $3\,000$ repetições.
+
+Os resultados são gravados em arquivos CSV, um para cada combinação de árvore e cenário, nos diretórios \texttt{data/avl/} e \texttt{data/red-black/}, como em \texttt{data/avl/avl\_crescente.csv} e \texttt{data/red-black/rb\_aleatorio.csv}. Cada linha corresponde a uma repetição e contém o tamanho da entrada, o número da repetição, os tempos de construção, de busca e de remoção, em segundos, a altura, as rotações da construção e as rotações da remoção.
+
+% ---
+\section{Contagem das rotações}
+% ---
+
+Cada árvore possui um contador de rotações, do tipo \texttt{long long}, armazenado na própria estrutura da árvore (\texttt{AVLTree} e \texttt{RBTree}), e não em uma variável global. O contador é iniciado em zero na criação da árvore e incrementado em uma unidade nas funções de rotação simples à esquerda e à direita, que são os únicos pontos do código em que uma rotação é realizada.
+
+As rotações duplas são implementadas como duas chamadas às funções de rotação simples e, por isso, contam como duas rotações. Na árvore AVL, as rotações ocorrem na função de rebalanceamento, que trata os casos LL, RR, LR e RL. Na árvore Rubro-Negra, as rotações ocorrem nas funções de correção após a inserção e após a remoção; as recolorações não são contadas como rotações.
+
+As rotações da construção correspondem ao valor do contador após as $n$ inserções. As rotações da remoção correspondem à diferença entre o valor do contador após todas as remoções e o seu valor após a construção. O incremento do contador ocorre dentro da região medida, mas é uma única operação de soma, de custo desprezível, presente nas duas árvores.
+
+% ---
+\section{Verificação da corretude das árvores}
+% ---
+
+Cada árvore possui uma função de validação, \texttt{avl\_validate} e \texttt{rb\_validate}, que percorre a árvore inteira e verifica todas as suas propriedades. Essas funções nunca são chamadas dentro da região medida. Em cada repetição, a validação é executada após a construção, após a remoção da primeira metade das chaves e após a remoção de todas as chaves. Além disso, o programa confere se as $n$ buscas encontraram as $n$ chaves, se as $n$ remoções removeram as $n$ chaves e se a árvore ficou vazia ao final. Caso qualquer verificação falhe, o programa exibe uma mensagem de erro, com a árvore, o cenário, o tamanho da entrada e a repetição, e é encerrado com código de saída diferente de zero. Assim, a conclusão de todas as repetições garante que todas as árvores construídas eram válidas.
+
+A validação da árvore AVL percorre a árvore recursivamente, levando para cada nó o intervalo aberto de valores que sua chave pode assumir, definido pelos seus ancestrais. Desse modo, a propriedade de árvore binária de busca é verificada em relação a todos os ancestrais, e não apenas ao pai, e também se garante que não há chaves repetidas. Os limites do intervalo são do tipo \texttt{long long}, para que os valores extremos de um \texttt{int} também possam ser representados. Em seguida, a função calcula a altura real de cada subárvore, compara-a com a altura armazenada no nó e verifica se o fator de balanceamento pertence ao conjunto $\{-1, 0, 1\}$.
+
+A validação da árvore Rubro-Negra verifica primeiro se as folhas nulas são pretas e se a raiz é preta. Depois, percorre a árvore recursivamente e verifica, em cada nó, a propriedade de árvore binária de busca, com o mesmo método de intervalos da AVL, se o nó é vermelho ou preto, se os ponteiros para o pai são consistentes e se um nó vermelho possui apenas filhos pretos. Por fim, a função calcula a altura negra das subárvores esquerda e direita de cada nó e verifica se elas são iguais, o que garante que todos os caminhos de um nó até as folhas nulas possuem a mesma quantidade de nós pretos.
+
+% ---
+\section{Ferramentas utilizadas na análise}
+% ---
+
+Os dados foram processados na linguagem Python, versão 3.14.4, com as bibliotecas de código aberto \textit{pandas} (3.1.2), \textit{SciPy} (1.18.1), \textit{Matplotlib} (3.11.2) e \textit{NumPy} (2.5.5). A biblioteca \textit{pandas} lê os arquivos CSV e agrupa as medições por tamanho de entrada, \textit{SciPy} fornece a distribuição $t$ de Student, \textit{NumPy} realiza os ajustes por mínimos quadrados e \textit{Matplotlib} gera as tabelas em imagem e os gráficos. A análise é dividida em três \textit{scripts}, executados nesta ordem: \texttt{table.py}, que calcula as estatísticas e gera as tabelas; \texttt{graphics.py}, que gera os gráficos comparativos; e \texttt{theoretical\_graphics.py}, que realiza as regressões.
+
+Para os tempos de construção, de busca e de remoção, são calculados, para cada tamanho de entrada, a média, o desvio padrão amostral, o intervalo de confiança de 95\%, o valor mínimo e o valor máximo das 50 repetições. Nas tabelas e nos gráficos, os tempos são apresentados em milissegundos. O intervalo de confiança de 95\% é calculado por
+
+\begin{equation}
+    IC_{95\%} = \bar{x} \pm t_{0{,}975;\,k-1}\,\frac{s}{\sqrt{k}},
+    \label{eq:intervalo_confianca}
+\end{equation}
+
+em que $\bar{x}$ é a média dos tempos para um mesmo tamanho de entrada, $s$ é o desvio padrão amostral, $k$ é a quantidade de medições e $t_{0{,}975;\,k-1}$ é o valor crítico da distribuição $t$ de Student com $k-1$ graus de liberdade. Para a altura e para o número de rotações, é calculada a média das 50 repetições.
+
+As tabelas são gravadas no diretório \texttt{data/tables/}, separadas por árvore e por cenário, em arquivos CSV e em imagens PNG. Os gráficos comparativos, gravados em \texttt{data/graphics/}, apresentam as duas árvores em um mesmo gráfico, um para cada cenário e métrica, com o eixo do tamanho da entrada em escala logarítmica e barras de erro correspondentes ao intervalo de confiança de 95\% nos gráficos de tempo.
+
+As regressões são calculadas pelo método dos mínimos quadrados sobre as médias de cada tamanho de entrada. Para o tempo de construção, utiliza-se o modelo
+
+\begin{equation}
+    T(n) = c\,n\log_2(n) + d,
+    \label{eq:regressao-tempo}
+\end{equation}
+
+que se torna uma reta ao substituir a variável $x = n\log_2(n)$. Esse ajuste é comparado com a forma teórica $k\,n\log_2(n)$, cuja constante $k$ é escolhida de modo que a curva passe pela média medida em $n = 1\,000$. Para a altura, utiliza-se o modelo
+
+\begin{equation}
+    h(n) = a\log_2(n) + b,
+    \label{eq:regressao-altura}
+\end{equation}
+
+que se torna uma reta ao substituir a variável $x = \log_2(n)$, e o coeficiente $a$ obtido é comparado com os limites teóricos de aproximadamente $1{,}44$ para a árvore AVL e $2$ para a árvore Rubro-Negra. A qualidade de cada ajuste é medida pelo coeficiente de determinação
+
+\begin{equation}
+    R^2 = 1 - \frac{\sum_i (y_i - \hat{y}_i)^2}{\sum_i (y_i - \bar{y})^2},
+    \label{eq:r-quadrado}
+\end{equation}
+
+em que $y_i$ são os valores medidos, $\hat{y}_i$ são os valores estimados pelo modelo e $\bar{y}$ é a média dos valores medidos. Quanto mais próximo de 1, melhor o modelo descreve os dados. Os gráficos de regressão, gravados em \texttt{data/graphics/regressao/}, apresentam, para cada cenário, os valores medidos das duas árvores, a curva de regressão de cada uma e a curva teórica correspondente.
+
+Por fim, foi utilizada inteligência artificial no desenvolvimento deste trabalho, por meio do modelo Claude Opus 5.5, da Anthropic, na ferramenta Claude Code. A ferramenta foi utilizada na implementação das árvores, do programa de medição e dos \textit{scripts} de análise, e também na redação deste relatório. Em todas as etapas, o aluno definiu os requisitos, tomou as decisões e solicitou a explicação do que foi produzido. Todos os \textit{prompts} utilizados e as respectivas respostas estão registrados no Apêndice deste relatório.
+
+% ----------------------------------------------------------
+% PARTE
+% ----------------------------------------------------------
+\part{Resultados}
+% ----------------------------------------------------------
+
+\chapter{Resultados}
+
+% ---
+\section{Tabelas}
+% ---
+
+As tabelas a seguir apresentam, para cada árvore, cenário e tamanho de entrada, as estatísticas das 50 repetições. As tabelas de tempo apresentam a média, o desvio padrão amostral, os limites inferior e superior do intervalo de confiança de 95\%, o valor mínimo e o valor máximo dos tempos de construção, de busca e de remoção, em milissegundos. As tabelas de altura e rotações apresentam a altura média da árvore após a construção e o número médio de rotações realizadas na construção e na remoção. Em cada cenário, as tabelas da árvore AVL e da árvore Rubro-Negra são apresentadas em sequência para cada métrica.
+
+\subsection{Cenário crescente}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de construção da árvore AVL no cenário crescente}
+    \label{fig:tabela-avl-construcao-crescente}
+    \includegraphics[width=\linewidth]{../data/tables/avl/crescente/table_avl_construcao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de construção da árvore Rubro-Negra no cenário crescente}
+    \label{fig:tabela-rb-construcao-crescente}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/crescente/table_rb_construcao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de busca da árvore AVL no cenário crescente}
+    \label{fig:tabela-avl-busca-crescente}
+    \includegraphics[width=\linewidth]{../data/tables/avl/crescente/table_avl_busca_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de busca da árvore Rubro-Negra no cenário crescente}
+    \label{fig:tabela-rb-busca-crescente}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/crescente/table_rb_busca_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de remoção da árvore AVL no cenário crescente}
+    \label{fig:tabela-avl-remocao-crescente}
+    \includegraphics[width=\linewidth]{../data/tables/avl/crescente/table_avl_remocao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de remoção da árvore Rubro-Negra no cenário crescente}
+    \label{fig:tabela-rb-remocao-crescente}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/crescente/table_rb_remocao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média e número médio de rotações da árvore AVL no cenário crescente}
+    \label{fig:tabela-avl-altura-rotacoes-crescente}
+    \includegraphics[width=0.75\linewidth]{../data/tables/avl/crescente/table_avl_altura_rotacoes_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média e número médio de rotações da árvore Rubro-Negra no cenário crescente}
+    \label{fig:tabela-rb-altura-rotacoes-crescente}
+    \includegraphics[width=0.75\linewidth]{../data/tables/red-black/crescente/table_rb_altura_rotacoes_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\clearpage
+
+\subsection{Cenário decrescente}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de construção da árvore AVL no cenário decrescente}
+    \label{fig:tabela-avl-construcao-decrescente}
+    \includegraphics[width=\linewidth]{../data/tables/avl/decrescente/table_avl_construcao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de construção da árvore Rubro-Negra no cenário decrescente}
+    \label{fig:tabela-rb-construcao-decrescente}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/decrescente/table_rb_construcao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de busca da árvore AVL no cenário decrescente}
+    \label{fig:tabela-avl-busca-decrescente}
+    \includegraphics[width=\linewidth]{../data/tables/avl/decrescente/table_avl_busca_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de busca da árvore Rubro-Negra no cenário decrescente}
+    \label{fig:tabela-rb-busca-decrescente}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/decrescente/table_rb_busca_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de remoção da árvore AVL no cenário decrescente}
+    \label{fig:tabela-avl-remocao-decrescente}
+    \includegraphics[width=\linewidth]{../data/tables/avl/decrescente/table_avl_remocao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de remoção da árvore Rubro-Negra no cenário decrescente}
+    \label{fig:tabela-rb-remocao-decrescente}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/decrescente/table_rb_remocao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média e número médio de rotações da árvore AVL no cenário decrescente}
+    \label{fig:tabela-avl-altura-rotacoes-decrescente}
+    \includegraphics[width=0.75\linewidth]{../data/tables/avl/decrescente/table_avl_altura_rotacoes_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média e número médio de rotações da árvore Rubro-Negra no cenário decrescente}
+    \label{fig:tabela-rb-altura-rotacoes-decrescente}
+    \includegraphics[width=0.75\linewidth]{../data/tables/red-black/decrescente/table_rb_altura_rotacoes_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\clearpage
+
+\subsection{Cenário aleatório}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de construção da árvore AVL no cenário aleatório}
+    \label{fig:tabela-avl-construcao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/tables/avl/aleatorio/table_avl_construcao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de construção da árvore Rubro-Negra no cenário aleatório}
+    \label{fig:tabela-rb-construcao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/aleatorio/table_rb_construcao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de busca da árvore AVL no cenário aleatório}
+    \label{fig:tabela-avl-busca-aleatorio}
+    \includegraphics[width=\linewidth]{../data/tables/avl/aleatorio/table_avl_busca_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de busca da árvore Rubro-Negra no cenário aleatório}
+    \label{fig:tabela-rb-busca-aleatorio}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/aleatorio/table_rb_busca_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de remoção da árvore AVL no cenário aleatório}
+    \label{fig:tabela-avl-remocao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/tables/avl/aleatorio/table_avl_remocao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Estatísticas do tempo de remoção da árvore Rubro-Negra no cenário aleatório}
+    \label{fig:tabela-rb-remocao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/tables/red-black/aleatorio/table_rb_remocao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média e número médio de rotações da árvore AVL no cenário aleatório}
+    \label{fig:tabela-avl-altura-rotacoes-aleatorio}
+    \includegraphics[width=0.75\linewidth]{../data/tables/avl/aleatorio/table_avl_altura_rotacoes_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média e número médio de rotações da árvore Rubro-Negra no cenário aleatório}
+    \label{fig:tabela-rb-altura-rotacoes-aleatorio}
+    \includegraphics[width=0.75\linewidth]{../data/tables/red-black/aleatorio/table_rb_altura_rotacoes_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\clearpage
+
+% ---
+\section{Gráficos comparativos}
+% ---
+
+Os gráficos a seguir comparam a árvore AVL e a árvore Rubro-Negra, um para cada cenário e métrica. Em todos eles, o eixo horizontal representa o tamanho da entrada em escala logarítmica, e cada ponto corresponde à média das 50 repetições. Nos gráficos de tempo, o eixo vertical também está em escala logarítmica, e as barras de erro representam o intervalo de confiança de 95\%. Nos gráficos de rotações, o eixo vertical está em escala logarítmica, e nos gráficos de altura, em escala linear.
+
+\subsection{Cenário crescente}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de construção das árvores AVL e Rubro-Negra no cenário crescente}
+    \label{fig:grafico-construcao-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/crescente/graph_avl_rb_construcao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de busca das árvores AVL e Rubro-Negra no cenário crescente}
+    \label{fig:grafico-busca-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/crescente/graph_avl_rb_busca_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de remoção das árvores AVL e Rubro-Negra no cenário crescente}
+    \label{fig:grafico-remocao-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/crescente/graph_avl_rb_remocao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média das árvores AVL e Rubro-Negra no cenário crescente}
+    \label{fig:grafico-altura-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/crescente/graph_avl_rb_altura_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Número médio de rotações na construção das árvores AVL e Rubro-Negra no cenário crescente}
+    \label{fig:grafico-rotacoes-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/crescente/graph_avl_rb_rotacoes_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Número médio de rotações na remoção das árvores AVL e Rubro-Negra no cenário crescente}
+    \label{fig:grafico-rotacoes-remocao-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/crescente/graph_avl_rb_rotacoes_remocao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\clearpage
+
+\subsection{Cenário decrescente}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de construção das árvores AVL e Rubro-Negra no cenário decrescente}
+    \label{fig:grafico-construcao-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/decrescente/graph_avl_rb_construcao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de busca das árvores AVL e Rubro-Negra no cenário decrescente}
+    \label{fig:grafico-busca-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/decrescente/graph_avl_rb_busca_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de remoção das árvores AVL e Rubro-Negra no cenário decrescente}
+    \label{fig:grafico-remocao-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/decrescente/graph_avl_rb_remocao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média das árvores AVL e Rubro-Negra no cenário decrescente}
+    \label{fig:grafico-altura-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/decrescente/graph_avl_rb_altura_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Número médio de rotações na construção das árvores AVL e Rubro-Negra no cenário decrescente}
+    \label{fig:grafico-rotacoes-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/decrescente/graph_avl_rb_rotacoes_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Número médio de rotações na remoção das árvores AVL e Rubro-Negra no cenário decrescente}
+    \label{fig:grafico-rotacoes-remocao-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/decrescente/graph_avl_rb_rotacoes_remocao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\clearpage
+
+\subsection{Cenário aleatório}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de construção das árvores AVL e Rubro-Negra no cenário aleatório}
+    \label{fig:grafico-construcao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/aleatorio/graph_avl_rb_construcao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de busca das árvores AVL e Rubro-Negra no cenário aleatório}
+    \label{fig:grafico-busca-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/aleatorio/graph_avl_rb_busca_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Tempo médio de remoção das árvores AVL e Rubro-Negra no cenário aleatório}
+    \label{fig:grafico-remocao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/aleatorio/graph_avl_rb_remocao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Altura média das árvores AVL e Rubro-Negra no cenário aleatório}
+    \label{fig:grafico-altura-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/aleatorio/graph_avl_rb_altura_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Número médio de rotações na construção das árvores AVL e Rubro-Negra no cenário aleatório}
+    \label{fig:grafico-rotacoes-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/aleatorio/graph_avl_rb_rotacoes_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Número médio de rotações na remoção das árvores AVL e Rubro-Negra no cenário aleatório}
+    \label{fig:grafico-rotacoes-remocao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/aleatorio/graph_avl_rb_rotacoes_remocao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\clearpage
+
+% ----------------------------------------------------------
+% PARTE
+% ----------------------------------------------------------
+\part{Análise}
+% ----------------------------------------------------------
+
+\chapter{Análise}
+
+Este capítulo interpreta os dados apresentados no capítulo de Resultados. A Tabela~\ref{tab:comparacao-1m} resume os valores médios obtidos para a maior entrada, $n = 1\,000\,000$, que serão utilizados ao longo das seções seguintes.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Valores médios das 50 repetições para $n = 1\,000\,000$}
+    \label{tab:comparacao-1m}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{lrrrrrr}
+        \hline
+        & \multicolumn{2}{c}{Crescente} & \multicolumn{2}{c}{Decrescente} & \multicolumn{2}{c}{Aleatório} \\
+        Métrica & AVL & RN & AVL & RN & AVL & RN \\
+        \hline
+        Construção (ms)        & 114,95  & 99,02   & 121,76  & 99,22   & 601,88  & 416,35  \\
+        Busca (ms)             & 128,11  & 165,76  & 129,19  & 164,25  & 167,35  & 191,97  \\
+        Remoção (ms)           & 642,55  & 456,64  & 646,72  & 463,74  & 746,80  & 637,10  \\
+        Altura                 & 20      & 37      & 20      & 37      & 24,00   & 24,26   \\
+        Rotações (construção)  & 999\,980 & 999\,963 & 999\,980 & 999\,963 & 698\,181 & 582\,478 \\
+        Rotações (remoção)     & 259\,897 & 271\,459 & 259\,784 & 271\,499 & 373\,515 & 379\,253 \\
+        \hline
+    \end{tabular}
+    \fonte{Elaboração própria. RN: árvore Rubro-Negra.}
+\end{table}
+
+% ---
+\section{Desempenho na construção e na busca}
+% ---
+
+A árvore Rubro-Negra foi mais rápida na construção em todos os cenários e tamanhos de entrada, como mostram as Figuras~\ref{fig:grafico-construcao-crescente}, \ref{fig:grafico-construcao-decrescente} e \ref{fig:grafico-construcao-aleatorio}. Para $n = 1\,000\,000$, a construção da árvore AVL levou cerca de 16\% mais tempo que a da Rubro-Negra no cenário crescente, 23\% no cenário decrescente e 45\% no cenário aleatório. A única exceção aparente ocorre no cenário decrescente com $n = 2\,000$, em que a média da Rubro-Negra supera a da AVL; esse ponto é discutido na Seção~\ref{sec:diferencas-cenarios}. A Rubro-Negra também foi mais rápida na remoção em todos os casos (Figuras~\ref{fig:grafico-remocao-crescente}, \ref{fig:grafico-remocao-decrescente} e \ref{fig:grafico-remocao-aleatorio}), com a AVL levando entre 17\% e 41\% mais tempo para $n = 1\,000\,000$.
+
+A árvore AVL, por sua vez, foi mais rápida na busca em todos os cenários e tamanhos de entrada, como mostram as Figuras~\ref{fig:grafico-busca-crescente}, \ref{fig:grafico-busca-decrescente} e \ref{fig:grafico-busca-aleatorio}. Para $n = 1\,000\,000$, a busca na Rubro-Negra levou cerca de 29\% mais tempo que na AVL no cenário crescente, 27\% no cenário decrescente e 15\% no cenário aleatório. Esse resultado confirma o esperado: como a busca não altera a árvore, seu custo depende apenas do comprimento dos caminhos percorridos, e a AVL, por ter um balanceamento mais estrito, percorre caminhos mais curtos. A diferença é maior nos cenários crescente e decrescente, em que a AVL tem altura 20 e a Rubro-Negra, 37. No cenário aleatório, as alturas são quase iguais, 24,00 e 24,26, e a vantagem da AVL é menor. Essa vantagem provavelmente se deve à profundidade média dos nós, que determina o custo médio de uma busca e tende a ser menor na AVL, já que a altura indica apenas o caminho mais longo da árvore.
+
+Assim, os resultados confirmam o comportamento previsto na Introdução: a Rubro-Negra é mais rápida nas operações que modificam a árvore, e a AVL é mais rápida na operação que apenas a consulta.
+
+% ---
+\section{Alturas e limites teóricos}
+% ---
+
+As alturas das duas árvores respeitaram os limites teóricos em todos os cenários e tamanhos de entrada, como mostram as Figuras~\ref{fig:grafico-altura-crescente}, \ref{fig:grafico-altura-decrescente} e \ref{fig:grafico-altura-aleatorio}.
+
+Nos cenários crescente e decrescente, a árvore AVL atingiu alturas de 10 a 20, exatamente iguais à altura mínima possível, $\lceil \log_2(n+1) \rceil$, para todos os valores de $n$. Isso indica que a inserção ordenada, combinada com as rotações da AVL, produz uma árvore praticamente perfeita. No cenário aleatório, a altura média da AVL variou de 12,00 a 24,00, até quatro níveis acima do mínimo, mas sempre pelo menos dois níveis abaixo do limite da Equação~\ref{eq:altura-avl}.
+
+A árvore Rubro-Negra atingiu, nos cenários crescente e decrescente, alturas de 17 a 37, bem maiores que as da AVL, mas sempre abaixo do limite $2\log_2(n+1)$ da Equação~\ref{eq:altura-rubro-negra}. Para $n = 1\,000\,000$, por exemplo, a altura foi 37, enquanto o limite é de aproximadamente 39,86. Esse comportamento é característico da inserção sequencial na Rubro-Negra: como todas as chaves são inseridas no mesmo lado da árvore, as correções ocorrem sempre próximas ao ponto de inserção, e o caminho desse lado acumula nós vermelhos intercalados com nós pretos, aproximando-se do dobro do comprimento do caminho do lado oposto. No cenário aleatório, a altura média da Rubro-Negra variou de 12,10 a 24,26, muito abaixo do limite teórico e praticamente igual à da AVL.
+
+% ---
+\section{Rotações e sua relação com o tempo}
+% ---
+
+A árvore AVL realizou mais rotações na construção que a árvore Rubro-Negra, como mostram as Figuras~\ref{fig:grafico-rotacoes-crescente}, \ref{fig:grafico-rotacoes-decrescente} e \ref{fig:grafico-rotacoes-aleatorio}. No cenário aleatório, a AVL realizou cerca de 0,70 rotação por inserção, e a Rubro-Negra, cerca de 0,58, uma diferença de aproximadamente 20\%. Essas proporções se mantiveram constantes para todos os valores de $n$, ou seja, o número total de rotações cresce linearmente com $n$, e cada inserção realiza, em média, uma quantidade constante de rotações. Nos cenários crescente e decrescente, as duas árvores realizaram praticamente uma rotação por inserção, e a diferença entre elas foi de apenas 17 rotações para $n = 1\,000\,000$.
+
+Na remoção, a situação se inverteu: a Rubro-Negra realizou um pouco mais de rotações que a AVL, cerca de 0,27 contra 0,26 rotação por remoção nos cenários crescente e decrescente, e 0,38 contra 0,37 no cenário aleatório (Figuras~\ref{fig:grafico-rotacoes-remocao-crescente}, \ref{fig:grafico-rotacoes-remocao-decrescente} e \ref{fig:grafico-rotacoes-remocao-aleatorio}).
+
+No cenário aleatório, o menor número de rotações da Rubro-Negra acompanha sua construção mais rápida. Entretanto, o número de rotações, sozinho, não explica a diferença de tempo entre as árvores. Nos cenários crescente e decrescente, as duas árvores realizaram praticamente o mesmo número de rotações, e ainda assim a Rubro-Negra construiu a árvore de 16\% a 23\% mais rápido. Na remoção, a Rubro-Negra realizou mais rotações e, mesmo assim, foi mais rápida. Isso acontece porque uma rotação altera apenas alguns ponteiros e tem custo constante, enquanto o trabalho de manutenção do balanceamento ocorre em todos os níveis do caminho percorrido.
+
+Na implementação da AVL, a inserção e a remoção são recursivas e, no caminho de volta até a raiz, atualizam a altura e calculam o fator de balanceamento de todos os nós do caminho, em todas as operações. Na Rubro-Negra, a inserção e a remoção são iterativas, graças aos ponteiros para o pai, e a correção sobe pela árvore apenas enquanto houver violação das propriedades. Na inserção, por exemplo, a correção termina imediatamente quando o pai do novo nó é preto. Assim, a Rubro-Negra realiza menos trabalho por operação, e a diferença de tempo se deve mais a esse trabalho de manutenção do que à quantidade de rotações.
+
+% ---
+\section{Diferenças entre os cenários}
+\label{sec:diferencas-cenarios}
+% ---
+
+Os cenários crescente e decrescente são simétricos: a inserção decrescente produz a imagem espelhada da árvore produzida pela inserção crescente. Por isso, as alturas e as rotações da construção foram idênticas nos dois cenários, e os tempos foram próximos. Na AVL, por exemplo, o cenário crescente realiza rotações do caso direita-direita (RR), e o decrescente, as rotações equivalentes do caso esquerda-esquerda (LL).
+
+Nesses dois cenários, a altura e o número de rotações da construção não variaram entre as 50 repetições, como mostram as Figuras~\ref{fig:tabela-avl-altura-rotacoes-crescente}, \ref{fig:tabela-rb-altura-rotacoes-crescente}, \ref{fig:tabela-avl-altura-rotacoes-decrescente} e \ref{fig:tabela-rb-altura-rotacoes-decrescente}. Isso acontece porque a entrada é a mesma em todas as repetições, a sequência de 1 a $n$ ou de $n$ a 1, e os algoritmos de inserção são determinísticos: as decisões de balanceamento dependem apenas das chaves e da forma atual da árvore. Portanto, a mesma sequência de chaves produz sempre a mesma árvore, com a mesma altura e as mesmas rotações. As rotações da remoção, por outro lado, variam mesmo nesses cenários, pois a ordem de remoção é uma permutação aleatória nova em cada repetição. Os tempos também variam, já que dependem de fatores externos ao algoritmo, como o escalonamento de processos pelo sistema operacional, outros processos em execução, o estado da memória cache e a frequência do processador.
+
+Um exemplo extremo dessa variação ocorre na construção da Rubro-Negra no cenário decrescente com $n = 2\,000$ (Figura~\ref{fig:grafico-construcao-decrescente}). Na repetição 40, a construção levou 3,03 ms, enquanto a mediana das 50 repetições foi de 0,0675 ms, um valor cerca de 45 vezes menor. Essa única medição elevou a média para 0,148 ms e o desvio padrão para 0,42 ms, ampliando o intervalo de confiança e fazendo com que a média da Rubro-Negra superasse a da AVL apenas nesse ponto. Como a árvore construída é idêntica em todas as repetições, essa medição não reflete o comportamento do algoritmo, mas uma interferência externa, como uma interrupção do processo pelo sistema operacional ou pelo WSL. Como a operação inteira dura menos de um décimo de milissegundo, qualquer interrupção tem grande peso no tempo medido. Pela mediana, a Rubro-Negra foi mais rápida na construção também nesse ponto.
+
+O cenário aleatório foi o mais lento para as duas árvores, embora tenha exigido menos rotações. Para $n = 1\,000\,000$, a construção da AVL foi cerca de 5,2 vezes mais lenta que no cenário crescente, e a da Rubro-Negra, cerca de 4,2 vezes. Essa diferença não pode ser explicada pela altura, que é próxima ou até menor no cenário aleatório, mas sim pelo acesso à memória. Na inserção ordenada, cada nova chave percorre o mesmo caminho da inserção anterior, cujos nós foram acessados recentemente e permanecem na memória cache do processador. Na inserção aleatória, cada chave percorre um caminho diferente, com nós espalhados pela memória, o que provoca muitas faltas de cache. Esse efeito se intensifica nas maiores entradas: cada nó ocupa 24 bytes na AVL e 32 bytes na Rubro-Negra, de modo que, com $n = 1\,000\,000$, as árvores ocupam cerca de 24 MB e 32 MB, muito mais que os 12 MB de memória cache L3 do processador utilizado. A busca também foi mais lenta nas árvores construídas aleatoriamente, possivelmente porque, nas árvores construídas em ordem, os nós com chaves próximas foram alocados em sequência e ficam próximos na memória.
+
+% ---
+\section{O que a regressão indica}
+% ---
+
+As Figuras~\ref{fig:regressao-construcao-crescente}, \ref{fig:regressao-construcao-decrescente} e \ref{fig:regressao-construcao-aleatorio} apresentam a regressão do tempo de construção no modelo da Equação~\ref{eq:regressao-tempo}. Nos cenários crescente e decrescente, o ajuste $c\,n\log_2(n) + d$ obteve $R^2$ de 0,9993 e 0,9990 para a AVL e de 0,9931 e 0,9935 para a Rubro-Negra. No cenário aleatório, obteve $R^2$ de 0,9814 e 0,9802, respectivamente. Os altos valores de $R^2$ indicam que a forma $n\log_2(n)$ descreve bem o crescimento do tempo de construção, confirmando a complexidade $O(n\log n)$ esperada para $n$ inserções. A constante $c$ foi menor na Rubro-Negra em todos os cenários, o que é consistente com sua construção mais rápida.
+
+Entretanto, o crescimento medido foi um pouco maior que o previsto pela forma teórica, especialmente no cenário aleatório. Ao dobrar $n$ de $500\,000$ para $1\,000\,000$, a forma $n\log_2(n)$ prevê que o tempo aumente na razão $2\left(1 + \frac{1}{\log_2(500\,000)}\right) \approx 2{,}11$. As razões observadas foram de 2,22 a 2,50 nos cenários crescente e decrescente e de cerca de 2,89 no cenário aleatório. Nos gráficos, a curva teórica ancorada em $n = 1\,000$ fica abaixo dos dados medidos nas maiores entradas, e essa distância é maior no cenário aleatório. Essa diferença se explica pela hierarquia de memória discutida na Seção~\ref{sec:diferencas-cenarios}: o modelo teórico considera que todo acesso a um nó tem o mesmo custo, o que deixa de ser verdade quando a árvore não cabe mais na memória cache.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Regressão do tempo de construção no cenário crescente}
+    \label{fig:regressao-construcao-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/regressao/graph_avl_rb_regressao_construcao_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Regressão do tempo de construção no cenário decrescente}
+    \label{fig:regressao-construcao-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/regressao/graph_avl_rb_regressao_construcao_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Regressão do tempo de construção no cenário aleatório}
+    \label{fig:regressao-construcao-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/regressao/graph_avl_rb_regressao_construcao_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+As Figuras~\ref{fig:regressao-altura-crescente}, \ref{fig:regressao-altura-decrescente} e \ref{fig:regressao-altura-aleatorio} apresentam a regressão da altura média no modelo da Equação~\ref{eq:regressao-altura}. Todos os ajustes obtiveram $R^2$ acima de 0,99, o que confirma que a altura das duas árvores cresce de forma logarítmica.
+
+Para a árvore AVL, o coeficiente obtido foi $a = 0{,}987$ nos cenários crescente e decrescente, praticamente igual a 1, que corresponde à altura mínima $\log_2(n)$, e $a = 1{,}205$ no cenário aleatório, cerca de 84\% do limite teórico de 1,44. Para a árvore Rubro-Negra, o coeficiente foi $a = 2{,}023$ nos cenários crescente e decrescente e $a = 1{,}216$ no cenário aleatório, cerca de 61\% do limite teórico de 2.
+
+O coeficiente $a = 2{,}023$ da Rubro-Negra nos cenários ordenados é ligeiramente maior que 2, mas isso não viola o limite teórico. O limite restringe a altura, e não a inclinação de uma reta ajustada em um intervalo finito de valores de $n$. Como o coeficiente linear obtido foi negativo, $b = -2{,}948$, as alturas medidas ficaram abaixo de $2\log_2(n+1)$ em todos os tamanhos de entrada. O valor de $a$ indica apenas que, na inserção sequencial, a altura da Rubro-Negra cresce no mesmo ritmo do seu limite teórico, o que caracteriza esse cenário como o caso desfavorável da árvore. No cenário aleatório, as duas árvores apresentaram coeficientes quase iguais e bem abaixo dos seus limites, indicando que, para entradas aleatórias, a diferença entre os critérios de balanceamento tem pouco efeito sobre a altura.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Regressão da altura no cenário crescente}
+    \label{fig:regressao-altura-crescente}
+    \includegraphics[width=\linewidth]{../data/graphics/regressao/graph_avl_rb_regressao_altura_crescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Regressão da altura no cenário decrescente}
+    \label{fig:regressao-altura-decrescente}
+    \includegraphics[width=\linewidth]{../data/graphics/regressao/graph_avl_rb_regressao_altura_decrescente.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Regressão da altura no cenário aleatório}
+    \label{fig:regressao-altura-aleatorio}
+    \includegraphics[width=\linewidth]{../data/graphics/regressao/graph_avl_rb_regressao_altura_aleatorio.png}
+    \fonte{Elaboração própria.}
+\end{figure}
+
+\clearpage
+
+% ---
+\section{Escolha da árvore por tipo de aplicação}
+% ---
+
+Os resultados indicam que a escolha entre as duas árvores depende da proporção entre consultas e modificações da aplicação. A árvore AVL seria escolhida em aplicações em que as buscas predominam sobre as inserções e remoções, como dicionários e índices em memória construídos uma vez e consultados com frequência, a exemplo de catálogos de produtos, tabelas de configuração ou dicionários de um corretor ortográfico. Nesses casos, o custo maior da construção é pago uma única vez, enquanto a menor altura beneficia cada uma das consultas. A AVL também se destaca quando os dados chegam em ordem, situação em que sua altura foi quase metade da altura da Rubro-Negra.
+
+A árvore Rubro-Negra seria escolhida em aplicações com inserções e remoções frequentes, em que os dados mudam constantemente, como filas de eventos e temporizadores, escalonadores de processos e estruturas de mapas ordenados de uso geral. Por esse motivo, ela é utilizada, por exemplo, no escalonador do núcleo do Linux e nas implementações de \texttt{std::map}, da biblioteca padrão de C++ do GCC, e de \texttt{TreeMap}, da linguagem Java. Além de ter sido mais rápida na construção e na remoção, a Rubro-Negra realiza no máximo duas rotações por inserção e três por remoção, o que torna o custo de cada modificação mais previsível.
+
+Com os tempos médios medidos para $n = 1\,000\,000$, é possível estimar a partir de quantas buscas por inserção a AVL se torna vantajosa. No cenário aleatório, a construção da AVL levou 185,5 ms a mais que a da Rubro-Negra, enquanto cada conjunto de $n$ buscas levou 24,6 ms a menos. Assim, a AVL só compensa quando há mais de aproximadamente 7,5 buscas por inserção. Nos cenários crescente e decrescente, esse valor cai para cerca de 0,4 e 0,6 busca por inserção, respectivamente, devido à grande diferença de altura entre as árvores. Para aplicações com uma proporção equilibrada entre consultas e modificações sobre dados aleatórios, portanto, a Rubro-Negra é a escolha mais adequada.
+
+% ---
+% Conclusão (outro exemplo de capítulo sem numeração e presente no sumário)
+% ---
+
+\chapter*[Conclusão]{Conclusão}
+\addcontentsline{toc}{chapter}{Conclusão}
+
+A implementação da árvore AVL e da árvore Rubro-Negra e a análise das $3\,000$ repetições permitiram comparar empiricamente as duas estratégias de balanceamento com o comportamento previsto pela teoria. As duas árvores mantiveram altura logarítmica em todos os cenários, inclusive nas inserções crescente e decrescente, que degenerariam uma árvore binária de busca sem balanceamento em uma lista de altura $n$. As alturas medidas respeitaram os limites teóricos de aproximadamente $1{,}44\log_2(n)$ para a AVL e $2\log_2(n)$ para a Rubro-Negra, e todas as árvores construídas foram aprovadas na validação de suas propriedades.
+
+Na comparação de desempenho, a árvore Rubro-Negra foi mais rápida na construção e na remoção, enquanto a árvore AVL foi mais rápida na busca, em todos os cenários. A AVL realizou mais rotações na construção com chaves aleatórias, mas a análise mostrou que o número de rotações, sozinho, não explica a diferença de tempo: nos cenários ordenados, as duas árvores realizaram praticamente o mesmo número de rotações, e na remoção a Rubro-Negra realizou mais rotações, sendo ainda assim mais rápida. O fator determinante foi o trabalho de manutenção do balanceamento ao longo do caminho percorrido em cada operação.
+
+Os cenários também influenciaram os resultados. Nos cenários crescente e decrescente, a altura e o número de rotações da construção foram idênticos em todas as repetições, pois a mesma entrada produz sempre a mesma árvore. Nesses cenários, a AVL atingiu a altura mínima possível, enquanto a Rubro-Negra se aproximou do seu limite teórico. No cenário aleatório, as alturas das duas árvores foram praticamente iguais, mas a construção foi de quatro a cinco vezes mais lenta que nos cenários ordenados, devido ao acesso disperso à memória. A regressão confirmou o crescimento $n\log_2(n)$ do tempo de construção e o crescimento logarítmico da altura, com um crescimento do tempo um pouco acima do previsto nas maiores entradas, explicado pela hierarquia de memória, que o modelo teórico não considera.
+
+A estratégia da AVL tem como principal vantagem o balanceamento estrito, que produz árvores mais baixas e, consequentemente, buscas mais rápidas, especialmente quando os dados chegam em ordem. Sua desvantagem é o custo de manter esse balanceamento: cada inserção e remoção atualiza a altura e verifica o fator de balanceamento de todos os nós do caminho, a remoção pode exigir rotações em vários níveis até a raiz, e cada nó precisa armazenar sua altura.
+
+A estratégia da Rubro-Negra tem como principal vantagem o balanceamento mais flexível, que tolera árvores um pouco mais altas em troca de modificações mais baratas: a maior parte das correções é feita por recoloração, a inserção realiza no máximo duas rotações e a remoção, no máximo três, o que torna as inserções e remoções mais rápidas e com custo mais previsível. Suas desvantagens são a altura maior, que torna as buscas mais lentas, sobretudo em entradas ordenadas, a maior complexidade de implementação, com mais casos de correção, especialmente na remoção, e o maior uso de memória por nó, devido ao ponteiro para o pai.
+
+Dessa forma, os objetivos da atividade foram alcançados, e os resultados experimentais foram consistentes com a teoria. Nenhuma das duas estratégias é superior em todos os aspectos: a AVL é mais adequada a aplicações em que as buscas predominam, e a Rubro-Negra, a aplicações com inserções e remoções frequentes. A escolha entre elas deve considerar a proporção entre consultas e modificações e a forma como os dados chegam à estrutura.
+
+% ----------------------------------------------------------
+% ELEMENTOS PÓS-TEXTUAIS
+% ----------------------------------------------------------
+\postextual
+% ----------------------------------------------------------
+% ----------------------------------------------------------
+% Apêndices
+% ----------------------------------------------------------
+\begin{apendicesenv}
+
+\chapter{Uso de inteligência artificial}
+
+\sloppy
+
+Conforme exigido pelo enunciado da atividade, este apêndice apresenta os \textit{prompts} utilizados com a ferramenta de inteligência artificial e as respectivas respostas. Foi utilizado o modelo Claude Opus 5.5, da Anthropic, por meio da ferramenta Claude Code. As interações cobrem a implementação das árvores e do programa de medição, a análise dos dados em Python e a redação deste relatório, e estão organizadas em ordem cronológica e agrupadas por tarefa. Os \textit{prompts} são reproduzidos na íntegra, no idioma em que foram escritos. As respostas, que incluíam explicações extensas e alterações no código-fonte, são apresentadas de forma resumida, com a descrição do que foi feito e explicado em cada uma. Quando a ferramenta fez uma pergunta de esclarecimento antes de responder, a pergunta e a escolha do aluno também são apresentadas.
+
+\section{23/11/2026 --- Configuração do projeto e do arquivo CLAUDE.md}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Make me any questions to make a CLAUDE.md for you \\
+I'm making a comparison between the AVL and Red-Black tree perfomances. \\
+I must the document in docs, called reference\_material.pdf. If there's any requests from the file to you to do or not do something, tell me.
+
+The program must be in C, the code to generate the tables and charts and in Python. We must use Makefile.
+
+in bst.c is a binary tree, bst.h it's declarations. \\
+The time stamps must be used clock\_gettime(), @src/main.c is the model from a previous study of mine, which is being used as base for this one.
+
+So, in src/avl must contain the .c and .h of the AVL Tree \\
+src/red-black must contain the .c and .h of the Red-Black Tree.
+
+Each tree must contain insertion, search, getHeight, the total count of rotations made. A double rotation counts as 2 rotations, and validation for each tree.
+
+The validation function must not be called during the time measurement, but must be used to guarantee that the implementation is correct.
+
+For now, we will not implement the remove method \\
+We will first implement the AVL Tree on it's apropriate branch and after we will add the Red-Black Tree
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Leu o arquivo \texttt{docs/reference\_material.pdf}, que não contém instruções diretas para a IA, mas contém regras relevantes: o uso de IA deve ser declarado, com todos os prompts e respostas no apêndice do relatório; o aluno deve ser capaz de explicar cada linha do código, já que a apresentação oral é eliminatória; e não é permitido plágio de repositórios públicos.
+
+Em seguida, fez perguntas de esclarecimento, cujas respostas definiram: código em inglês e sem comentários; cabeçalhos dos CSV, tabelas e gráficos em português; README em inglês; commits feitos apenas pelo aluno; código escrito pela IA em etapas, com a explicação de cada parte; registro das interações mantido pela IA; compilação com \texttt{-O2}; arquivos antigos de \texttt{src/} usados como referência; altura contada em nós (árvore vazia = 0, folha = 1); um CSV por árvore e cenário; branches \texttt{feature/avl} e \texttt{feature/red-black}; permutação aleatória diferente a cada execução; buscas sorteadas com reposição; validação após cada construção, fora da medição; sem modo de demonstração; e Makefile com alvos de compilação, execução e limpeza. Por fim, apagou a pasta \texttt{binary-search-tree/}, não versionada, com a aprovação do aluno.
+
+\section{23/11/2026 --- Implementação da árvore AVL}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Context: \\
+An AVL tree is a height-balanced binary search tree: for each node \textbackslash{}(x\textbackslash{}), the difference between the heights of the left and right subtrees of \textbackslash{}(x\textbackslash{}) is at most 1. To implement an AVL tree, we maintain an extra attribute \textbackslash{}(h\textbackslash{}) in each node such that \textbackslash{}(x.h\textbackslash{}) is the height of node \textbackslash{}(x\textbackslash{}). As with any other binary search tree \textbackslash{}(T\textbackslash{}), we assume that \textbackslash{}(T.root\textbackslash{}) points to the root node. \\
+Following @CLAUDE.md , do:
+
+Change @src/avl/avl-tree.h and @src/avl/avl-tree.c  so it becomes an AVL Tree.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Substituiu a árvore binária de busca simples por uma árvore AVL. A struct \texttt{AVLNode} armazena a chave, a altura (contada em nós, com folha = 1) e os filhos, e a struct \texttt{AVLTree} armazena a raiz e o contador de rotações. A interface pública passou a ter \texttt{avl\_init}, \texttt{avl\_insert}, \texttt{avl\_search}, \texttt{avl\_get\_height}, \texttt{avl\_get\_rotations}, \texttt{avl\_validate} e \texttt{avl\_free}; as funções de remoção e de impressão foram retiradas, pois a remoção estava fora do escopo naquele momento.
+
+A inserção é recursiva e chama a função \texttt{rebalance} em cada nó no caminho de volta. A função \texttt{rebalance} trata os quatro casos: LL (rotação à direita), LR (rotação à esquerda no filho e à direita no nó, totalizando 2 rotações), RR (rotação à esquerda) e RL (rotação à direita no filho e à esquerda no nó, 2 rotações). Cada rotação simples incrementa o contador, e chaves duplicadas são ignoradas. A busca é iterativa e retorna \texttt{bool}, e a altura é lida da raiz em O(1). A validação recalcula as alturas de baixo para cima, verificando primeiro a propriedade de árvore binária de busca com limites inferior e superior, depois a altura armazenada e, por fim, o fator de balanceamento em [$-$1, 1], e informa o motivo de uma falha na saída de erro.
+
+A implementação foi testada com um programa auxiliar, fora do repositório: entradas crescentes, decrescentes e aleatórias de até n = 1.000.000 passaram na validação, todas as buscas foram corretas, as alturas ficaram dentro dos limites da AVL, os casos LL contaram 1 rotação e os casos LR e RL, 2, e árvores corrompidas foram rejeitadas. O CLAUDE.md foi atualizado com o novo nome da branch (\texttt{feature/avl-tree}).
+
+\section{23/11/2026 --- Dúvidas sobre os limites da função validate\_node}
+
+\noindent\textbf{Prompt 1:}
+\begin{quote}
+\small
+why use long long lower and long long upper in validate\_node?
+\end{quote}
+
+\noindent\textbf{Resposta 1 (resumo):} Os limites são exclusivos (\texttt{lower < key < upper}), e a raiz precisa de limites que funcionem como $-$$\infty$ e +$\infty$. Com \texttt{int}, os melhores valores iniciais seriam \texttt{INT\_MIN} e \texttt{INT\_MAX}, que também são chaves válidas, de modo que uma árvore contendo esses valores seria rejeitada indevidamente. \texttt{LLONG\_MIN} e \texttt{LLONG\_MAX} estão fora do intervalo de \texttt{int}, e a chave \texttt{int} é convertida para \texttt{long long} sem perda, então as comparações estritas são corretas para qualquer chave. Cada filho herda os limites de todos os seus ancestrais. A resposta também apontou que uma edição do aluno havia removido o \texttt{\#include <stdbool.h>} de \texttt{avl-tree.h}, enquanto o cabeçalho ainda usava \texttt{bool}, o que impediria a compilação com \texttt{-std=c11}.
+
+\noindent\textbf{Prompt 2:}
+\begin{quote}
+\small
+But couldn't lower and upper be int?
+\end{quote}
+
+\noindent\textbf{Resposta 2 (resumo):} Sim, de três formas: (1) \texttt{int} com as sentinelas 0 e \texttt{INT\_MAX}, que funciona para este benchmark (chaves de 1 a n), mas rejeita indevidamente árvores com outras chaves; (2) limites inclusivos com \texttt{key - 1} e \texttt{key + 1}, que causam overflow com sinal (comportamento indefinido) em \texttt{INT\_MIN} e \texttt{INT\_MAX}, a menos que sejam tratados; e (3) ponteiros para \texttt{int}, ou indicadores, em que \texttt{NULL} significa "sem limite", solução correta em geral ao custo de uma condição a mais. O \texttt{long long} foi escolhido por ser a versão mais simples que é correta para qualquer chave, e foi oferecida a troca para a opção 3.
+
+\section{05/12/2026 --- Remoção na árvore AVL}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Let's also include the remove method, that removes a node from the AVL Tree.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Adicionou a função \texttt{bool avl\_remove(AVLTree *tree, int key)}, que retorna se a chave foi encontrada e removida. A função recursiva \texttt{remove\_node} busca a chave como em uma árvore binária de busca; um nó com nenhum ou um filho é liberado e substituído pelo filho; e um nó com dois filhos recebe a chave do seu sucessor em ordem (o mínimo da subárvore direita, obtido por \texttt{find\_min}), e o sucessor é removido da subárvore direita. Cada nó no caminho de volta chama a mesma função \texttt{rebalance} da inserção, de modo que os mesmos quatro casos (LL, LR, RR e RL) e o mesmo contador de rotações se aplicam. Na remoção, o filho de um nó desbalanceado pode ter fator de balanceamento 0, motivo pelo qual \texttt{rebalance} usa \texttt{>= 0} e \texttt{<= 0} nos casos de rotação simples.
+
+A remoção foi testada com um programa auxiliar, fora do repositório, também com AddressSanitizer e UBSan: inserção e remoção aleatórias de todas as chaves para n até 1.000.000, com validação após as remoções; chaves removidas não são mais encontradas e as restantes continuam sendo; a árvore fica vazia ao final; a remoção de uma chave inexistente ou em uma árvore vazia retorna \texttt{false}; um caso RR montado à mão com filho de fator 0; e a remoção de uma raiz com dois filhos seguida de um caso LR. O CLAUDE.md foi atualizado: a remoção passou a fazer parte do escopo da AVL, e a da Rubro-Negra ficou para depois, já que o bônus exige as duas árvores.
+
+\section{05/12/2026 --- Benchmark da árvore AVL no arquivo main.c}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Now that AVL Tree is ready, implement the benchmark methods in @src/main.c . \\
+They already exist in the file, but need adaptations because the previous benchmark was with Merge and insertion sort. \\
+Before was: insertionSortBenchmarkBestCase, insertionSortBenchmarkMediumCase or insertionSortBenchmarkWorstCase. As a AVL tree always is log(N), we will call the methods the following names:
+
+AVL\_Sorted\_Benchmark, AVL\_Inverted\_Benchmark and AVL\_Random\_Benchmark.
+
+Remember to include the following restrictions: \\
+A medição de tempo deve ser feita com a função clock\_gettime() \\
+A função de validação não deve ser chamada durante a medição de tempo, mas deve ser \\
+utilizada para garantir que a implementação está correta e deverá ser demonstrada na \\
+apresentação \\
+Todas as chaves de um vetor de entrada devem ser distintas \\
+As duas árvores devem receber o mesmo vetor de chaves, na mesma ordem, e as mesmas \\
+buscas em cada repetição \\
+Os dados coletados devem ser gravados em arquivos CSV
+
+The inputs still the same.
+
+The benchmark now must include: \\
+Tempo de construção: Tempo total para inserir as n chaves do vetor em uma árvore inicialmente vazia. \\
+Tempo de busca: Tempo total para realizar n buscas de chaves existentes na árvore, sorteadas \\
+aleatoriamente. \\
+Altura: Altura da árvore após a construção. \\
+Rotações: Número total de rotações realizadas durante a construção
+
+As medições são feitas em lote (tempo total das n operações), pois o tempo de uma única operação é \\
+pequeno demais para ser medido com precisão \\
+Cada combinação (árvore × cenário × valor de n) deve ser executada 50 vezes
+
+Attention for the remove method:
+
+Quem implementar a remoção nas duas árvores deve medir também o tempo total e o número de \\
+rotações para remover todas as n chaves, em ordem aleatória, até que a árvore fique vazia. Esses \\
+dados devem ser apresentados e analisados no relatório, e a função de validação deve comprovar que \\
+as propriedades das árvores são mantidas após as remoções.
+\end{quote}
+
+\noindent\textbf{Pergunta de esclarecimento da IA:} Como as duas árvores devem receber vetores idênticos? O aluno escolheu que a função \texttt{main} gera os vetores uma vez por repetição e passa os mesmos vetores para a função de cada árvore.
+
+\noindent\textbf{Resposta (resumo):} Reescreveu o \texttt{src/main.c}: a \texttt{main} percorre os valores de n e, para cada um, as repetições. Em cada repetição, preenche o vetor de buscas (n chaves existentes, sorteadas com reposição) e o vetor de ordem de remoção (permutação aleatória) e, para cada cenário, preenche o vetor de chaves (crescente de 1 a n, decrescente de n a 1 ou permutação aleatória pelo algoritmo de Fisher-Yates, sempre com chaves distintas) e chama \texttt{AVL\_Sorted\_Benchmark}, \texttt{AVL\_Inverted\_Benchmark} e \texttt{AVL\_Random\_Benchmark} com uma struct \texttt{BenchmarkInput} contendo esses vetores.
+
+A função \texttt{avl\_measure} mede, com \texttt{CLOCK\_MONOTONIC} e em lote, as n inserções, as n buscas e as n remoções, e registra a altura e as rotações após a construção e as rotações da remoção (diferença do contador). A validação é executada apenas fora das regiões medidas: após a construção, após a remoção de metade das chaves (a remoção é medida em duas metades, que são somadas) e ao final, com a árvore vazia. As quantidades de chaves encontradas e removidas são conferidas, o que também impede que o \texttt{-O2} descarte os laços, e qualquer falha encerra o programa. Os resultados são gravados em um CSV por cenário em \texttt{data/avl/}, com o cabeçalho \texttt{n,repeticao,tempo\_construcao\_s,tempo\_busca\_s,altura,rotacoes,tempo\_remocao\_s,rotacoes\_remocao}. Foi adicionado um argumento opcional com o número de repetições (padrão 50), para execuções rápidas.
+
+O Makefile foi reescrito (\texttt{-Wall -Wextra -std=c11 -O2}, rastreamento de dependências dos cabeçalhos, alvos \texttt{all}, \texttt{run}, \texttt{clean}, \texttt{fclean} e \texttt{re}, e \texttt{make run REPETITIONS=k}), com \texttt{src/red-black} excluído até a Rubro-Negra existir, e \texttt{bin/} foi adicionado ao \texttt{.gitignore}. Testes: \texttt{make run REPETITIONS=2} (cerca de 13 s, com todas as validações aprovadas) e uma repetição com AddressSanitizer e UBSan, sem erros.
+
+\section{05/12/2026 --- Dúvidas sobre as funções auxiliares, a struct, as casas decimais e os laços de remoção}
+
+\noindent\textbf{Prompt anterior, interrompido:}
+\begin{quote}
+\small
+Explain the need for the following methods: allocate\_array, open\_csv and create\_directory. Because in the last benchmark (with others sorting algorithms) I didn't this kind of complexity, it was all on main.
+\end{quote}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+I also don't understand the need of int argc and char *argv[], I would make main with no arguments.
+
+Also, create\_directory is really creating a directory? mkdir is on the if.
+
+Why create a struct for Benchmark Input if you can directly make:
+
+keys = allocate\_array(n); \\
+searches = allocate\_array(n); \\
+removal\_order = allocate\_array(n);
+
+I removed the ifs from open\_csv and allocate\_array. I understand the need for it but rarely would be the case and there\textasciigrave{}s no need for such verification in this project.
+
+In write\_row, what should be the number of decimal places? I understand that 9 would give a extreme precision but visually is not great. Also, if I limit to 3, I\textasciigrave{}m afraid that many rows would have 0 on it. What value should it be?
+
+Why did you make 2 for loops for remove benchmark?
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Sobre \texttt{argc} e \texttt{argv}: eram usados apenas pelo argumento opcional de repetições, para execuções rápidas na apresentação; uma \texttt{main(void)} com a constante \texttt{REPETITIONS} também funciona. Sobre \texttt{create\_directory}: o \texttt{mkdir} dentro do \texttt{if} é executado, e o que se testa é o seu valor de retorno (0 indica que a pasta foi criada e $-$1, falha); a condição \texttt{errno != EEXIST} ignora o caso em que a pasta já existe. Sem as verificações, chamar o \texttt{mkdir} diretamente na \texttt{main}, como no estudo anterior, é equivalente, e \texttt{allocate\_array} passa a ser apenas um invólucro para \texttt{malloc}. Sobre a \texttt{BenchmarkInput}: a struct apenas agrupa os cinco valores passados por várias funções, e futuramente para as funções da Rubro-Negra; passá-los como parâmetros separados é igualmente válido.
+
+Sobre as casas decimais: o CSV é um dado bruto para o Python, e não para leitura. Os menores valores são de cerca de 1e-5 s (buscas com n = 1000), de modo que \texttt{\%.3f} resultaria em 0 e \texttt{\%.6f} manteria apenas 1 ou 2 algarismos significativos, comprometendo o desvio padrão. A recomendação foi manter \texttt{\%.9f} (nanossegundos, a resolução do relógio) e formatar os valores para exibição nas tabelas em Python; a alternativa seria usar milissegundos com \texttt{\%.6f}. Sobre os dois laços de remoção: o cronômetro é parado na metade para validar a árvore, já que a validação não pode ficar dentro da região medida, e validar apenas ao final verificaria uma árvore vazia, o que não comprova nada. As duas metades são somadas.
+
+\section{05/12/2026 --- Remoção de argc e argv e separação do benchmark em arquivos próprios}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+So no need for int argc and argv. Remove it.
+
+Let's keep the missing folder verification.
+
+Let's keep BenchmarkInput struct
+
+Let's keep \%.9f
+
+I\textasciigrave{}m seeing that the whole benchmark logic is quite complex to keep only on @src/main.c . Make a new file to contain only what\textasciigrave{}s needed for the benchmark, let\textasciigrave{}s keep things sepparated. \\
+in avl, make avl/benchmark and avl/tree
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} A função principal passou a ser \texttt{main(void)}, e o número de repetições passou a ser a constante \texttt{REPETITIONS 50} em \texttt{main.c}; o alvo \texttt{run} do Makefile não recebe mais argumento. A nova organização tem \texttt{src/avl/tree/avl-tree.c|h} (movidos, sem alterações), \texttt{src/avl/benchmark/avl-benchmark.c|h} (\texttt{avl\_measure}, \texttt{AVL\_Benchmark} e \texttt{AVL\_Sorted/Inverted/Random\_Benchmark}, mantendo os comentários do aluno) e \texttt{src/benchmark/benchmark.c|h}, compartilhado com o futuro benchmark da Rubro-Negra (\texttt{BenchmarkInput}, \texttt{BenchmarkResult}, \texttt{elapsed\_seconds}, \texttt{write\_row}, \texttt{create\_directory}, \texttt{open\_csv}, \texttt{allocate\_array} e as funções de preenchimento). A \texttt{main.c} apenas gera as entradas de cada repetição e chama as funções da AVL.
+
+No Makefile, foram adicionados \texttt{-Isrc} (inclusões relativas a \texttt{src/}) e \texttt{-D\_POSIX\_C\_SOURCE=200809L}, movido de \texttt{main.c} para as flags, além da compilação das novas pastas, com os arquivos-objeto em \texttt{bin/obj/}, pois a pasta \texttt{bin/benchmark/} conflitava com o programa \texttt{bin/benchmark}. Também foi corrigido o \texttt{.gitignore}, em que uma adição anterior havia unido \texttt{main} e \texttt{bin/} em \texttt{mainbin/}. Testes: compilação limpa, recompilação dos arquivos dependentes ao alterar um cabeçalho e uma execução rápida de 2 repetições, com uma cópia auxiliar de \texttt{main.c}, que gerou os três CSV com todas as validações aprovadas.
+
+\section{05/12/2026 --- Atualização do README}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Atualize o README.md
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Reescreveu o \texttt{README.md}, em inglês, conforme o CLAUDE.md, para o projeto de comparação entre a AVL e a Rubro-Negra: objetivo, estado do projeto (AVL concluída; Rubro-Negra e scripts Python em andamento), desenho do experimento (tamanhos de entrada, três cenários, 50 repetições, mesmas entradas para as duas árvores, medições e validação fora da medição), como compilar e executar com o Makefile (execução rápida alterando \texttt{REPETITIONS}), flags do compilador, configuração do Python, formato dos CSV, nova estrutura do projeto e ambiente de execução (processador, sistema operacional, memória RAM e versão do GCC, conferidos na máquina).
+
+\section{05/12/2026 --- Ordem de execução: todas as repetições de um cenário antes do próximo}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+At the moment, the algorithm runs the same input for inverted, random and sorted. So it outputs like this: \\
+200000 - AVL TREE: repetition 37 done - SORTED \\
+200000 - AVL TREE: repetition 37 done - INVERTED \\
+200000 - AVL TREE: repetition 37 done - RANDOM
+
+I want to make first sorted, benchmark the input 50 times, then go to inverted, repeat and finally run the random benchmark with the same input 50 times again.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Na \texttt{main.c}, para cada n, passaram a existir três laços de repetição em sequência: 50 repetições do cenário crescente, depois 50 do decrescente e, por fim, 50 do aleatório, na mesma ordem do estudo anterior. Cada repetição preenche suas chaves, um novo vetor de buscas e uma nova ordem de remoção, e o cenário aleatório continua recebendo uma nova permutação em cada repetição, como exige o enunciado. Teste com 3 repetições: ordem de saída e CSV conforme o esperado, com todas as validações aprovadas.
+
+\section{05/12/2026 --- Verificação da conclusão da parte da AVL}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+So, the AVL Tree functions and benchmark is completely implemented?
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Os requisitos de código da AVL estão atendidos (inserção, busca, altura, contador de rotações com a rotação dupla contando 2, validação e o bônus de remoção), e o benchmark cobre todas as medições, cenários, tamanhos de entrada e quantidade de repetições exigidos, com validação fora da medição e saída em CSV. Pendências: uma execução completa com 50 repetições, já que os CSV atuais tinham de 350 a 395 linhas em vez de 501, indicando uma execução interrompida; a validação é silenciosa, exceto em caso de falha, de modo que uma demonstração da validação na apresentação não mostraria nada; a análise em Python ainda não havia sido adaptada; e o bônus de remoção só vale quando a Rubro-Negra também tiver remoção.
+
+\section{05/12/2026 --- Mensagem de validação}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Ok, let's print the "Tree validated for scenario X, input Y" \\
+We will not look into the py files right now. \\
+We will implement the Red-Black tree later.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} A \texttt{main.c} passou a exibir \texttt{AVL Tree validated for scenario <SORTED|INVERTED|RANDOM>, input <n>} após o laço de repetições de cada cenário (30 linhas em uma execução completa). A mensagem só é exibida se todas as repetições passarem em todas as validações, pois uma validação com falha encerra o programa dentro de \texttt{avl\_measure}. Teste com 2 repetições: as mensagens aparecem após cada bloco de cenário.
+
+\section{05/12/2026 --- Mensagem de validação com as operações validadas}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Sorry, let's add the method used too
+\end{quote}
+
+\noindent\textbf{Pergunta de esclarecimento da IA:} Qual "método"? O aluno escolheu: as operações após as quais a árvore foi validada.
+
+\noindent\textbf{Resposta (resumo):} A mensagem passou a ser \texttt{AVL Tree validated for scenario <X>, input <n> (methods: insert, remove)}, já que a validação é executada após todas as inserções, após metade das remoções e após todas as remoções.
+
+\section{05/12/2026 --- Árvore Rubro-Negra, seu benchmark e seleção da árvore no Makefile}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+We're now on branch feature/red-black-tree.
+
+The RB tree must be implemented in red-black/ directory. Also containing rb-benchmark.c and .h just like the AVL tree.
+
+The methods necessary still the same. \\
+Inserção: Insere uma chave e restaura o balanceamento da árvore. \\
+Busca: Indica se uma chave está presente na árvore. \\
+Altura: Calcula a altura da árvore. \\
+Contador de rotações: Incrementado a cada rotação simples realizada. Uma rotação dupla conta \\
+como duas rotações. \\
+Validação: Rubro-Negra: propriedade de árvore binária de busca e as cinco propriedades \\
+da árvore Rubro-Negra. \\
+Remoção (bônus): Opcional. Remove uma chave e restaura o balanceamento da árvore. Vale \\
+pontuação extra.
+
+RB-Tree will use the same parameters for benchmark as AVL.
+
+As the benchmark methods are already written, I think you just need to implement the RB-Tree. \\
+Also, add to @Makefile to choose if I want to run just the AVL benchmark, RB benchmark or both \\
+Both would just be make run, make run avl would be only avl, make run rbt would be only rb-tree.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Criou \texttt{src/red-black/tree/red-black-tree.c|h}, substituindo o antigo arquivo provisório de árvore binária de busca: \texttt{RBNode} (chave, cor, filhos esquerdo e direito e pai) e \texttt{RBTree} (raiz, sentinela \texttt{nil} compartilhado por todas as folhas e contador de rotações), com as funções \texttt{rb\_init}, \texttt{rb\_insert}, \texttt{rb\_remove}, \texttt{rb\_search}, \texttt{rb\_get\_height} (recursiva, contando nós), \texttt{rb\_get\_rotations}, \texttt{rb\_validate} e \texttt{rb\_free}.
+
+Na inserção, um nó vermelho é inserido como em uma árvore binária de busca, e a função \texttt{insert\_fixup} corrige a árvore, com a cor do tio decidindo o caso. Com tio vermelho, há recoloração, e o problema sobe na árvore. Com tio preto e formato de "triângulo" (o nó é filho interno), há uma rotação no pai, que transforma o triângulo em uma "linha"; na linha, há recoloração e rotação no avô. Triângulo e linha somam 2 rotações. Na remoção, a função \texttt{replace\_child} substitui um nó por outro, e o sucessor é usado quando o nó tem dois filhos; se um nó preto saiu da árvore, a função \texttt{remove\_fixup} corrige a árvore, com o irmão decidindo o caso (irmão vermelho; irmão preto com dois filhos pretos; irmão preto com o filho próximo vermelho; irmão preto com o filho distante vermelho). A validação verifica primeiro se a raiz e o NIL são pretos e, em cada nó, os limites da árvore binária de busca, se a cor é vermelha ou preta, os ponteiros para o pai, se um nó vermelho não tem filho vermelho e se a altura negra é igual dos dois lados, retornando a altura negra.
+
+Criou também \texttt{src/red-black/benchmark/rb-benchmark.c|h}, igual ao benchmark da AVL, com chamadas \texttt{rb\_*} (\texttt{RB\_Sorted/Inverted/Random\_Benchmark}) e verificação de árvore vazia por \texttt{tree.root != tree.nil}. Na \texttt{main.c}, \texttt{argc} e \texttt{argv} voltaram para selecionar as árvores (\texttt{avl}, \texttt{rbt} ou nenhum argumento para as duas); em cada repetição, o benchmark da Rubro-Negra é executado logo após o da AVL, com a mesma \texttt{BenchmarkInput}; os CSV ficam em \texttt{data/red-black/rb\_*.csv}; apenas os CSV das árvores selecionadas são abertos, para que a execução de uma única árvore não apague os dados da outra; e há mensagens de validação para as duas árvores. No Makefile, foram adicionados a compilação de \texttt{src/red-black/*/*.c} e os comandos \texttt{make run}, \texttt{make run avl} e \texttt{make run rbt} (alvos vazios \texttt{avl} e \texttt{rbt}, com a variável \texttt{TREE} obtida de \texttt{MAKECMDGOALS}).
+
+Testes da Rubro-Negra com um programa auxiliar, também com AddressSanitizer e UBSan: validação após cada operação em 300 árvores aleatórias pequenas, entradas de até n = 1.000.000 nos três cenários, corretude da busca e da remoção, altura de no máximo 2·log\textsubscript{2}(n+1), contagem de rotações em casos montados à mão e detecção de cada violação de propriedade. Foram feitas execuções rápidas de 2 repetições dos três modos, em uma pasta auxiliar, sem alterar os dados reais, e uma execução com \texttt{rbt} manteve os CSV da AVL inalterados. O CLAUDE.md e o README.md foram atualizados.
+
+\section{05/12/2026 --- Explicação das funções insert\_fixup e remove\_fixup}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Ok, everything seems pretty good. I just have some questions:
+
+Whats the insert\_fixup and remove\_fixup method?
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} As duas funções são a etapa de "reparo" após uma operação comum de árvore binária de busca. Na \texttt{insert\_fixup}, um novo nó vermelho pode ter um pai vermelho, o que viola a propriedade de que um nó vermelho tem filhos pretos; a cor do tio decide entre recolorir (tio vermelho, e o problema sobe dois níveis) e rotacionar (tio preto: no triângulo, rotação no pai; na linha, recoloração e rotação no avô, encerrando a correção). Na \texttt{remove\_fixup}, a remoção de um nó preto deixa alguns caminhos com um nó preto a menos (um "preto extra" no nó que o substituiu); o irmão decide entre quatro casos, que resolvem o problema localmente com rotações ou empurram o preto extra para cima. A explicação usou diagramas e indicou quais propriedades cada etapa pode violar.
+
+\section{05/12/2026 --- Verificação da conclusão da Rubro-Negra e de seu benchmark}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+I Understood. Is RB-Tree completely implement? Also, is it\textasciigrave{}s benchmark as well?
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} O código está completo para as duas partes (todas as funções exigidas, mais a remoção; o benchmark mede as mesmas grandezas da AVL, com validação fora da medição e saída em CSV) e foi testado. Pendências: ainda não havia dados da Rubro-Negra (a pasta \texttt{data/red-black/} não existia), e os CSV da AVL (501 linhas cada) vieram de uma execução apenas da AVL, de modo que os dados finais deveriam ser gerados novamente com \texttt{make run}, com as duas árvores na mesma execução, para que cada repetição use os mesmos vetores nas duas árvores; o trabalho da Rubro-Negra ainda não estava versionado; e a análise em Python continuava pendente.
+
+\section{05/12/2026 --- Ordem de execução: AVL completa e, depois, Rubro-Negra completa}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Running the benchmarks, I noticed an error: the program is not following the correct order. \\
+It must run AVL first, then RB-Tree if I run make run in the terminal. \\
+Its showing me RB and AVL alternating.
+\end{quote}
+
+\noindent\textbf{Pergunta de esclarecimento da IA:} A IA explicou que a alternância entre as árvores era o que garantia vetores idênticos para as duas, como exige o enunciado, e perguntou em qual nível a AVL deveria vir primeiro. O aluno escolheu: o benchmark completo da AVL e, depois, o benchmark completo da Rubro-Negra.
+
+\noindent\textbf{Resposta (resumo):} A \texttt{main.c} foi reestruturada: a função \texttt{run\_tree} executa os laços de n, cenário e repetição para uma árvore, chamando as funções de benchmark dessa árvore por meio de ponteiros para função (\texttt{BenchmarkFunction}), e a \texttt{main} a chama para a AVL e, depois, para a Rubro-Negra. Para manter as entradas idênticas, a função \texttt{fill\_repetition} reinicia o gerador com \texttt{srand(run\_seed + ((input\_index * 3 + scenario) * REPETITIONS + repetition))} antes de preencher as chaves, as buscas e a ordem de remoção, de modo que a Rubro-Negra gera novamente os mesmos vetores recebidos pela AVL; como \texttt{run\_seed = time(NULL)}, cada execução continua diferente. Na verificação com uma cópia instrumentada (2 repetições), os resumos (hashes) dos vetores foram idênticos para a AVL e a Rubro-Negra nas 60 repetições, e todos os 60 foram diferentes entre si; a ordem de saída passou a ser toda a AVL e, depois, toda a Rubro-Negra. O CLAUDE.md e o README.md foram atualizados.
+
+\section{05/12/2026 --- Reversão da ordem de execução anterior}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Oh. To run all of AVL first, the Red-Black tree now has to regenerate the exact same arrays later. That changes pretty much everything. Undo the changes and keep it how it was before my prompt
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Restaurou \texttt{src/main.c}, \texttt{CLAUDE.md} e \texttt{README.md} para o último commit (\texttt{4439af1}), que tem a ordem alternada: em cada repetição, os vetores são gerados uma vez, e o benchmark da AVL e, em seguida, o da Rubro-Negra recebem os mesmos vetores em memória. Os arquivos de dados e o registro de interações não foram alterados, e o programa foi compilado novamente.
+
+\section{05/12/2026 --- Análise em Python: tabelas, gráficos comparativos e regressões}
+
+\noindent\textbf{Prompt 1:}
+\begin{quote}
+\small
+We're now on branch feature/py-files
+
+We will adjust the py files and generate the graphics needed.
+
+It must include Tabelas com as estatísticas de tempo, altura média e número médio de rotações. \\
+Gráficos comparativos entre as duas árvores, um para cada cenário e métrica, com \\
+barras de erro representando o intervalo de confiança de 95\% nos gráficos de tempo.
+
+Each for each scenario (sorted, inverted and random)
+
+The first algorithm had this structure for data: \\
+\textit{[o aluno colou a estrutura da pasta \texttt{data/} do estudo anterior]} \\
+table\_\{algorithm\}\_\{case\}.png, graphics/\{case\}/graph\_insertion\_merge\_\{case\}.png, \\
+graphics/\{algorithm\}\_theoretical/graph\_\{algorithm\}\_theoretical\_\{case\}.png)
+
+I'd like something similar. adapting for whats asked to show.
+\end{quote}
+
+\noindent\textbf{Prompt 2:}
+\begin{quote}
+\small
+Installed, go ahead
+
+There more thing in the document:
+
+Para os tempos de construção e de busca, devem ser calculados e apresentados a média, o desvio padrão, o intervalo de \\
+confiança de 95\%, o valor mínimo e o valor máximo. Para a altura e o número de rotações, deve ser apresentada a média. \\
+Nos cenários crescente e decrescente, esses valores não variam entre as repetições, e o aluno deve explicar no \\
+relatório por que isso acontece. \\
+O aluno também deve realizar uma regressão sobre os dados coletados: \\
+Tempo de construção em função de n: comparar o ajuste com a forma n·log(n). \\
+Altura em função de n: ajustar a altura média ao modelo a·log\textsubscript{2}(n) + b e comparar o coeficiente a obtido com os \\
+limites teóricos de altura de cada árvore (aproximadamente 1,44·log\textsubscript{2}(n) para a AVL e 2·log\textsubscript{2}(n) para a Rubro-Negra).
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} A criação do ambiente virtual \texttt{.venv} falhou por falta do pacote \texttt{python3.14-venv}; o aluno instalou o pacote, e o ambiente foi criado com as dependências.
+
+O \texttt{src/table.py} foi reescrito: lê os CSV de cada árvore e cenário, confere as colunas, os valores e as 50 repetições por n e, para cada árvore e cenário, grava as tabelas \texttt{tabela\_\{construcao,busca,remocao\}.csv} (média, desvio padrão amostral, intervalo de confiança de 95\% com a distribuição t de Student, mínimo e máximo, em milissegundos) e \texttt{tabela\_altura\_rotacoes.csv} (altura média e médias de rotações da construção e da remoção), cada uma também em imagem PNG, no estilo do estudo anterior.
+
+O \texttt{src/graphics.py} foi reescrito: 18 gráficos (3 cenários e 6 métricas), comparando a AVL e a Rubro-Negra, com linhas e marcadores e n em escala logarítmica (em vez de barras em eixo logarítmico, que distorcem o comprimento), eixo vertical logarítmico para tempos e rotações, barras de erro de IC 95\% nos gráficos de tempo, legenda e rótulos diretos. Após gerar e inspecionar os gráficos, foram corrigidas a sobreposição das linhas (Rubro-Negra mais grossa por baixo e AVL mais fina por cima), colisões de rótulos e o alinhamento do título.
+
+O \texttt{src/theoretical\_graphics.py} foi reescrito: para cada árvore e cenário, ajuste por mínimos quadrados do tempo de construção a c·n·log\textsubscript{2}(n) + d e da altura média a a·log\textsubscript{2}(n) + b, com gráficos contendo o limite teórico e a altura mínima log\textsubscript{2}(n+1), além de tabelas-resumo da regressão. Resultados: AVL com a = 0,99 (ordenado) e 1,21 (aleatório), contra 1,44; Rubro-Negra com a = 2,02 (ordenado) e 1,22 (aleatório), contra 2; R² do tempo de construção de cerca de 0,99 nos cenários ordenados e de 0,98 no aleatório, em que o tempo cresce mais rápido que n·log n nas maiores entradas. O README.md e o CLAUDE.md foram atualizados.
+
+\section{05/12/2026 --- Gráficos de regressão com as duas árvores por cenário}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+A regressao deve mostrar para cada cenario, em grafico, a curva da avl, rb e a curva da regressao e a teorica. Nao precisamos de tabela para regressao.
+\end{quote}
+
+\noindent\textbf{Pergunta de esclarecimento da IA:} Qual deveria ser a curva teórica do tempo de construção? O aluno respondeu citando o enunciado:
+
+\noindent\textbf{Resposta do aluno:}
+\begin{quote}
+\small
+A regressao e pedida para: Tempo de construção em função de n: comparar o ajuste com a forma n·log(n) e Altura em função de n: ajustar a altura média ao modelo a·log\textsubscript{2}(n) + b e comparar o coeficiente a \\
+obtido com os limites teóricos de altura de cada árvore (aproximadamente 1,44·log\textsubscript{2}(n) para a \\
+AVL e 2·log\textsubscript{2}(n) para a Rubro-Negra)
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} O \texttt{src/theoretical\_graphics.py} foi reescrito para gerar, para cada cenário, dois gráficos com as duas árvores. No gráfico do tempo de construção, aparecem as médias medidas, com barras de IC 95\%, o ajuste por mínimos quadrados c·n·log\textsubscript{2}(n) + d de cada árvore (linha contínua) e a forma pura k·n·log\textsubscript{2}(n), ancorada na medição de n = 1000 (linha tracejada). No gráfico da altura, aparecem as médias medidas, o ajuste a·log\textsubscript{2}(n) + b de cada árvore (linha contínua) e os limites teóricos 1,44·log\textsubscript{2}(n) e 2·log\textsubscript{2}(n) (linhas tracejadas). Os coeficientes (c, d, a, b, R² e a / a teórico) são exibidos na legenda e no terminal. As tabelas de regressão foram removidas, e as pastas \texttt{data/graphics/\{avl,rb\}\_regressao/} foram substituídas por \texttt{data/graphics/regressao/}. O README.md e o CLAUDE.md foram atualizados.
+
+\section{06/12/2026 --- Contexto da redação do relatório}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Estamos na branch main, onde irei fazer o relatorio e voce ira corrigi-lo. \\
+
+Em @docs/relatorio.tex , ha o relatorio para  a atividade do Merge e Insertion Sort.
+
+Ele usa padrao ABNT2 e manteremos esse padrao.
+
+Nesse relatorio, teremos apenas 6 secoes: introducao, metodologia, resultados, avaliacao, conclusao e um apendice de uso da IA.
+
+De acordo com o proprio PDF de consulta: \\
+O uso de ferramentas como ChatGPT, Claude, Copilot e similares é permitido, desde que o aluno \\
+inclua, em um apêndice do relatório, todos os prompts utilizados e as respectivas respostas geradas
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} O arquivo \texttt{docs/relatorio.tex} estava vazio no disco, de modo que o relatório anterior não estava disponível como modelo. As regras do relatório (padrão ABNT2, seis seções, uma seção por vez, apenas quando solicitado) e pediu que o aluno salvasse ou colasse o relatório anterior.
+
+\section{06/12/2026 --- Leitura do modelo do relatório anterior}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Acabei de atualizar @docs/relatorio.tex
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Leu o modelo e descreveu o que seria mantido (preâmbulo do abnTeX2, dados da capa e figuras com legenda, rótulo e fonte) e como as seis seções substituiriam as atuais. Apontou o que precisaria mudar em relação ao relatório anterior: a compilação passou a usar o Makefile, com outras flags; a ferramenta de IA citada era outra; os caminhos das figuras não funcionariam com o arquivo em \texttt{docs/}; e havia pequenos erros no modelo, como uma barra invertida faltando em uma fórmula, um espaço faltando antes de uma referência e tabelas descritas no texto como gráficos.
+
+\section{06/12/2026 --- Introdução}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+apenas mude os caminhos.
+
+Vou fazer a introducao, que eh esperado responder essas perguntas:
+
+Por que árvores binárias de busca precisam de balanceamento? Quais são as \\
+estratégias da AVL e da Rubro-Negra? O que se espera observar no experimento, com \\
+base na teoria?
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Alterou os caminhos das 15 figuras do modelo para \texttt{../data/...} e corrigiu a Introdução: contexto e objetivos da atividade, cenários, tamanhos de entrada e repetições; a necessidade de balanceamento (custo O(h) das operações, degeneração em lista com inserção ordenada e custo O(n²) da construção nesse caso); a estratégia da AVL (fator de balanceamento, casos LL, RR, LR e RL e limite de altura de aproximadamente 1,44·log\textsubscript{2}(n), obtido da recorrência do número mínimo de nós); a estratégia da Rubro-Negra (as cinco propriedades, o limite 2·log\textsubscript{2}(n+1) e a correção da inserção decidida pela cor do tio); e os resultados esperados. Na resposta, explicou os pontos que o aluno deveria dominar para a apresentação e apontou que o título da capa ainda era o do trabalho anterior e que o modelo não tinha lista de referências para as citações.
+
+\section{06/12/2026 --- Ajuste dos resultados esperados}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Em resultados esperados, nao deixe em lista.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Reescreveu os resultados esperados em três parágrafos de texto corrido, mantendo o conteúdo: altura e rotações; tempos; e invariância da altura e das rotações nos cenários crescente e decrescente.
+
+\section{06/12/2026 --- Metodologia}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Vou fazer a metodologia. De acordo com o pdf de referencia, temos:
+
+Especificações da máquina (processador, memória RAM, sistema operacional), \\
+compilador e flags utilizados, geração das chaves em cada cenário, procedimento de \\
+medição dos tempos, contagem das rotações, verificação da corretude das árvores e \\
+ferramentas utilizadas na análise.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Conferiu na máquina o processador, a memória, o sistema operacional e as versões do GCC, do Make, do Python e das bibliotecas, além do Makefile e do código de benchmark, e corrigiu a Metodologia em sete seções: especificações da máquina; compilador e flags, com a explicação de cada flag; geração das chaves, incluindo o algoritmo de Fisher-Yates, a semente e os vetores de busca e de remoção; procedimento de medição dos tempos; contagem das rotações; verificação da corretude das árvores; e ferramentas utilizadas na análise, com as fórmulas do intervalo de confiança, dos modelos de regressão e do coeficiente de determinação. Pediu que o aluno conferisse os dados da máquina vindos do relatório anterior e o parágrafo sobre o uso de IA.
+
+\section{06/12/2026 --- Resultados}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Agora irei para Resultados, que diz:
+
+Tabelas com as estatísticas de tempo, altura média e número médio de rotações. \\
+Gráficos comparativos entre as duas árvores, um para cada cenário e métrica, com \\
+barras de erro representando o intervalo de confiança de 95\% nos gráficos de tempo. \\
+Esta seção deve conter apenas a apresentação dos dados, sem interpretação
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Corrigiu o capítulo de Resultados apenas com a apresentação dos dados: 24 tabelas, organizadas por cenário, com as tabelas da AVL e da Rubro-Negra em sequência para cada métrica, e 18 gráficos comparativos, um para cada cenário e métrica, cada grupo precedido por um parágrafo descritivo. As legendas foram posicionadas acima das figuras, conforme a ABNT, e todos os caminhos das imagens foram conferidos. Os gráficos de regressão foram reservados para a Avaliação, por envolverem interpretação.
+
+\section{06/12/2026 --- Pico no tempo de construção do cenário decrescente}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Gere novamente o grafico "tempo de construcao - insercao decrescente". Ha um pico no tempo na entrada 2000. Acredito que está errado.
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Analisou os dados e mostrou que o pico estava nos dados medidos, e não no gráfico, de modo que gerar o gráfico novamente não o removeria: na repetição 40 da Rubro-Negra, no cenário decrescente com n = 2000, a construção levou 3,03 ms, contra uma mediana de 0,0675 ms. Como a entrada decrescente produz sempre a mesma árvore, a causa provável é uma interferência externa, como uma interrupção do processo pelo sistema operacional.
+
+\noindent\textbf{Pergunta de esclarecimento da IA:} Como tratar o pico: executar novamente todo o benchmark, manter os dados e explicar o pico no relatório, ou executar novamente apenas as repetições de n = 2000 do cenário decrescente? O aluno escolheu manter os dados e explicar o pico no relatório, o que foi feito na Avaliação.
+
+\section{06/12/2026 --- Avaliação}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Agora me ajude com a Análise, que diz:
+
+Qual árvore foi mais rápida na construção e na busca? As alturas respeitam os limites \\
+teóricos? Qual árvore realizou mais rotações e como isso se relaciona com o tempo? Há \\
+diferenças entre os cenários? O que a regressão indica? Em que tipo de aplicação você \\
+escolheria cada árvore?
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Calculou, a partir dos CSV, os tempos médios, as alturas, as rotações e as razões entre as árvores e entre entradas consecutivas, conferiu o tamanho dos nós e da memória cache do processador e escreveu a Avaliação, com uma tabela-resumo para n = 1.000.000 e seções sobre: o desempenho na construção e na busca (Rubro-Negra mais rápida na construção e na remoção, AVL mais rápida na busca); as alturas e os limites teóricos (todas dentro dos limites, com a AVL atingindo a altura mínima nos cenários ordenados); as rotações e sua relação com o tempo (o número de rotações, sozinho, não explica a diferença de tempo, que se deve principalmente ao trabalho de manutenção ao longo do caminho); as diferenças entre os cenários (simetria entre crescente e decrescente, invariância da altura e das rotações, explicação do pico em n = 2000 e efeito da memória cache no cenário aleatório); o que a regressão indica, com os seis gráficos de regressão; e a escolha da árvore por tipo de aplicação, com uma estimativa de quantas buscas por inserção tornam a AVL vantajosa.
+
+\section{06/12/2026 --- Conclusão}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Agora corrija a conclusao, em que: \\
+Síntese das descobertas e reflexão sobre as vantagens e desvantagens de cada \\
+estratégia de balanceamento
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Ajudou na correção da Conclusão em seis parágrafos: síntese das alturas e da validação, do desempenho, dos cenários e da regressão; vantagens e desvantagens da estratégia da AVL e da estratégia da Rubro-Negra; e a conclusão de que nenhuma das estratégias é superior em todos os aspectos, devendo a escolha considerar a proporção entre consultas e modificações.
+
+\section{06/12/2026 --- Apêndice de uso de inteligência artificial}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Agora faca o apêndice de uso da IA
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Gerou este apêndice a partir do registro de interações (\texttt{docs/ai\_log.md}), com os prompts reproduzidos na íntegra e as respostas resumidas e traduzidas para o português. Na resposta, apontou que os prompts da fase de redação do relatório não estavam registrados, embora o texto do relatório também tivesse sido redigido com a IA, e que as respostas estavam resumidas, e não completas.
+
+\section{06/12/2026 --- Título da capa e pedido de alteração do histórico}
+
+\noindent\textbf{Prompt:}
+\begin{quote}
+\small
+Troque o título da capa.
+
+\end{quote}
+
+\noindent\textbf{Resposta (resumo):} Trocou o título da capa para "Árvore AVL e Árvore Rubro-Negra".
+
+\end{apendicesenv}
+
+%\phantompart
+\printindex
+%---------------------------------------------------------------------
+
+\end{document}

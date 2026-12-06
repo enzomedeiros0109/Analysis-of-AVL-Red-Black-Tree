@@ -16,8 +16,10 @@ and `src/theoretical_graphics.py` are **references**: keep the same overall stru
   and when it happens; which node decides each Red-Black insertion fix-up case; how validation works and what it
   checks first). Implement in small steps, not one big dump.
 - Do not copy implementations verbatim from public repositories or textbooks (plagiarism rule in the spec).
-- **AI log:** the spec requires every AI prompt and response in the report appendix. After each task, append an
-  entry to `docs/ai_log.md`: date, the user's prompt verbatim, a summary of the response, and files changed.
+- **AI log:** `docs/ai_log.md` is closed (it covers the implementation phase). **Do not append any more entries**, the
+  report phase is not logged. The report appendix uses it (the spec requires every AI prompt and response there).
+- **Report:** `docs/relatorio.tex`, ABNT2 (abntex2), Portuguese, written on `main`. Exactly 6 sections: Introdução,
+  Metodologia, Resultados, Avaliação, Conclusão, Apêndice de uso de IA. Write one section at a time, only when asked.
 - Remove (bonus): implemented for both trees (`avl_remove`, `rb_remove`, return whether the key was removed; rotations
   go to the same counter). The benchmark measures total time and rotations to remove all n keys in random order until
   empty, validating halfway and at the end (outside timing).
